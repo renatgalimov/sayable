@@ -23,7 +23,6 @@ type alias Tables =
 load : Bytes -> Result ModelError Tables
 load bytes =
     Decode.decode (modelDecoder (Bytes.width bytes)) bytes
-        |> Maybe.andThen identity
         |> Result.fromMaybe InvalidModel
 
 
@@ -39,33 +38,41 @@ readArray count =
         )
 
 
-modelDecoder : Int -> Decoder (Maybe Tables)
+modelDecoder : Int -> Decoder Tables
 modelDecoder width =
-    Decode.map2 Tuple.pair (Decode.string 10) (readArray 85)
-        |> Decode.andThen
-            (\( header, bits ) ->
-                Decode.unsignedInt8
-                    |> Decode.andThen
-                        (\count ->
-                            if header /= "\u{0009}phrase-v9" || width /= 81504 + 2 * count then
-                                Decode.succeed Nothing
+    Decode.map3 (\header bits count -> ( header, bits, count ))
+        (Decode.string 10)
+        (readArray 85)
+        Decode.unsignedInt8
+        |> Decode.andThen (decodeModelBody width)
 
-                            else
-                                Decode.map5
-                                    (\triples refs refHigh beginnings middle -> ( ( triples, refs, refHigh ), ( beginnings, middle ) ))
-                                    (readArray (2 * count))
-                                    (readArray 1024)
-                                    (readArray 256)
-                                    (readArray 256)
-                                    (readArray 49152)
-                                    |> Decode.andThen
-                                        (\( ( triples, refs, refHigh ), ( beginnings, middle ) ) ->
-                                            Decode.map2
-                                                (\middleHigh endings -> build bits triples refs refHigh beginnings middle middleHigh endings)
-                                                (readArray 6144)
-                                                (readArray 24576)
-                                        )
-                        )
+
+decodeModelBody : Int -> ( String, Array Int, Int ) -> Decoder Tables
+decodeModelBody width ( header, bits, count ) =
+    if header /= "\u{0009}phrase-v9" || width /= 81504 + 2 * count then
+        Decode.fail
+
+    else
+        Decode.map5 (build bits)
+            (readArray (2 * count))
+            (readArray 1024)
+            (readArray 256)
+            (readArray 256)
+            (readArray 49152)
+            |> Decode.andThen decodeModelRows
+
+
+decodeModelRows : (Array Int -> Array Int -> Maybe Tables) -> Decoder Tables
+decodeModelRows buildTables =
+    Decode.map2 buildTables (readArray 6144) (readArray 24576)
+        |> Decode.andThen
+            (\tables ->
+                case tables of
+                    Just validTables ->
+                        Decode.succeed validTables
+
+                    Nothing ->
+                        Decode.fail
             )
 
 

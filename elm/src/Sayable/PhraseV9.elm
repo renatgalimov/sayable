@@ -34,22 +34,19 @@ loadModel bytes =
 
 encode : Model -> String -> Result EncodeError String
 encode (Model tables) hexadecimal =
-    if String.length hexadecimal /= 16 then
-        Err InvalidHex
+    Bits.fromHex hexadecimal
+        |> Maybe.andThen (renderBits tables)
+        |> Result.fromMaybe InvalidHex
 
-    else
-        Bits.fromHex hexadecimal
-            |> Maybe.andThen
-                (\bits ->
-                    let
-                        ( layoutIndex, phraseBits ) =
-                            Bits.read 4 bits
-                    in
-                    Array.get layoutIndex layouts
-                        |> Maybe.andThen
-                            (\layout -> renderWords tables layout (middleWidths layout) phraseBits [])
-                )
-            |> Result.fromMaybe InvalidHex
+
+renderBits : Tables -> Bits.Buffer -> Maybe String
+renderBits tables bits =
+    let
+        ( layoutIndex, phraseBits ) =
+            Bits.read 4 bits
+    in
+    Array.get layoutIndex layouts
+        |> Maybe.andThen (\layout -> renderWords tables layout (middleWidths layout) phraseBits [])
 
 
 decode : Model -> String -> Result DecodeError String
@@ -67,23 +64,25 @@ decode (Model tables) phrase =
 
         else
             List.foldr (\word parsed -> Maybe.map2 (::) (parseWord tables word) parsed) (Just []) words
-                |> Maybe.andThen
-                    (\wordDigits ->
-                        let
-                            layout =
-                                List.map List.length wordDigits
-                        in
-                        layouts
-                            |> Array.toIndexedList
-                            |> List.filter (\( _, lengths ) -> lengths == layout)
-                            |> List.head
-                            |> Maybe.andThen
-                                (\( layoutIndex, _ ) ->
-                                    packWords wordDigits (middleWidths layout) (Bits.write 4 layoutIndex Bits.empty)
-                                        |> Maybe.map Bits.toHex
-                                )
-                    )
+                |> Maybe.andThen decodeWordDigits
                 |> Result.fromMaybe InvalidPhrase
+
+
+decodeWordDigits : List (List Int) -> Maybe String
+decodeWordDigits wordDigits =
+    let
+        layout =
+            List.map List.length wordDigits
+    in
+    layouts
+        |> Array.toIndexedList
+        |> List.filter (\( _, lengths ) -> lengths == layout)
+        |> List.head
+        |> Maybe.andThen
+            (\( layoutIndex, _ ) ->
+                packWords wordDigits (middleWidths layout) (Bits.write 4 layoutIndex Bits.empty)
+                    |> Maybe.map Bits.toHex
+            )
 
 
 layouts : Array (List Int)
