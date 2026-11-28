@@ -1,6 +1,7 @@
 module Sayable.PhraseV9 exposing (DecodeError(..), EncodeError(..), Model, ModelError, decode, encode, loadModel)
 
 import Array exposing (Array)
+import Bitwise
 import Dict exposing (Dict)
 import Bytes exposing (Bytes)
 import Result exposing (andThen, fromMaybe)
@@ -33,6 +34,10 @@ type WordShape
     = Short
     | Medium
     | Long
+
+
+type LayoutChoices choice
+    = LayoutChoices choice choice choice choice
 
 
 type MiddleWidth
@@ -123,21 +128,20 @@ encode (Model tables) hexadecimal =
         |> andThen (\bits -> renderBits tables bits |> Result.mapError RenderError)
 
 
-{-| Reads the low four bits as a layout index and renders the remaining bits as words. -}
+{-| Reads the low four bits to select a layout and renders the remaining bits as words. -}
 renderBits : Tables -> Bits.Buffer -> Result String String
 renderBits tables bits =
     Bits.read 4 bits
-        |> andThen
+        |> Result.map
             (\{ value, remainingBits } ->
-                Array.get value shapeLayouts
-                    |> fromMaybe ("invalid layout index: " ++ String.fromInt value)
-                    |> Result.map
-                        (\layout ->
-                            { layout = planWords (if List.length layout == 3 then ThreeWords else FourWords) FirstMiddle layout
-                            , remainingBits = remainingBits
-                            , wordsReversed = []
-                            }
-                        )
+                let
+                    layout =
+                        selectLayout value
+                in
+                { layout = planWords (if List.length layout == 3 then ThreeWords else FourWords) FirstMiddle layout
+                , remainingBits = remainingBits
+                , wordsReversed = []
+                }
             )
         |> andThen (renderWords tables)
 
@@ -191,8 +195,7 @@ decodeWordDigits wordDigits =
         layout =
             List.map List.length wordDigits
     in
-    layouts
-        |> Array.toIndexedList
+    indexedLayoutLengths
         |> List.filter (\( _, lengths ) -> lengths == layout)
         |> List.head
         |> fromMaybe (InvalidPhrase ("invalid word layout: " ++ String.join "," (List.map String.fromInt layout)))
@@ -228,27 +231,67 @@ shapeLength shape =
             4
 
 
-{-| Enumerates layouts of up to four short, medium, or long words totaling ten tokens. -}
-shapeLayouts : Array (List WordShape)
+{-| Stores all 16 phrase-v9 layouts in wire order, grouped by the high two selector bits. -}
+shapeLayouts : LayoutChoices (LayoutChoices (List WordShape))
 shapeLayouts =
-    let
-        enumerate remaining slots =
-            if remaining == 0 then
-                [ [] ]
+    LayoutChoices
+        (LayoutChoices
+            [ Short, Short, Short, Long ]
+            [ Short, Short, Medium, Medium ]
+            [ Short, Short, Long, Short ]
+            [ Short, Medium, Short, Medium ]
+        )
+        (LayoutChoices
+            [ Short, Medium, Medium, Short ]
+            [ Short, Long, Short, Short ]
+            [ Short, Long, Long ]
+            [ Medium, Short, Short, Medium ]
+        )
+        (LayoutChoices
+            [ Medium, Short, Medium, Short ]
+            [ Medium, Medium, Short, Short ]
+            [ Medium, Medium, Long ]
+            [ Medium, Long, Medium ]
+        )
+        (LayoutChoices
+            [ Long, Short, Short, Short ]
+            [ Long, Short, Long ]
+            [ Long, Medium, Medium ]
+            [ Long, Long, Short ]
+        )
 
-            else if remaining < 0 || slots == 0 then
-                []
 
-            else
-                List.concatMap (\shape -> List.map ((::) shape) (enumerate (remaining - shapeLength shape) (slots - 1))) [ Short, Medium, Long ]
-    in
-    Array.fromList (enumerate 10 4)
+{-| Selects a layout using the high two bits for its group and the low two bits within that group. -}
+selectLayout : Int -> List WordShape
+selectLayout selector =
+    shapeLayouts
+        |> selectLayoutChoice ( Bitwise.and 8 selector /= 0, Bitwise.and 4 selector /= 0 )
+        |> selectLayoutChoice ( Bitwise.and 2 selector /= 0, Bitwise.and 1 selector /= 0 )
 
 
-{-| Lists the token counts for each word in each indexed shape layout. -}
-layouts : Array (List Int)
-layouts =
-    Array.map (List.map shapeLength) shapeLayouts
+{-| Selects one of four guaranteed choices using a pair of bits. -}
+selectLayoutChoice : ( Bool, Bool ) -> LayoutChoices choice -> choice
+selectLayoutChoice bits (LayoutChoices zero one two three) =
+    case bits of
+        ( False, False ) ->
+            zero
+
+        ( False, True ) ->
+            one
+
+        ( True, False ) ->
+            two
+
+        ( True, True ) ->
+            three
+
+
+{-| Lists each layout's selector and word lengths in the same order used for encoding. -}
+indexedLayoutLengths : List ( Int, List Int )
+indexedLayoutLengths =
+    List.range 0 15
+        |> List.map (selectLayout >> List.map shapeLength)
+        |> List.indexedMap Tuple.pair
 
 
 {-| Assigns middle-token bit widths by phrase length and whether a middle has already appeared. -}
