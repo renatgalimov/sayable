@@ -21,7 +21,7 @@ The shared fixture has a `vectors` array of `value_hex` and `phrase` pairs, and 
 
 ## Phrase-v9
 
-The [phrase-v9 model](models/phrase-v9.json) uses the same 16 layouts, ten tokens, and least-significant-bit order as v8, but the mappings are not interchangeable. All 256 beginning spellings and all 512 middle spellings have exactly two letters; the 256 ending spellings have two or three. Each word still has 2–4 tokens, and each phrase has at most 27 characters including spaces.
+The [phrase-v9 model](models/phrase-v9.json) uses the same 16 layouts, ten tokens, and least-significant-bit order as v8, but the mappings are not interchangeable. All 256 beginning spellings and all present middle spellings have exactly two letters; the 256 ending spellings have two or three. Unreachable middle-role slots have no spelling. Each word still has 2–4 tokens, and each phrase has at most 27 characters including spaces.
 
 The four low bits still select the layout. Consume 8 bits per beginning and 5 bits per ending. Middle slots count left to right across the whole phrase, not separately in each word:
 
@@ -36,7 +36,7 @@ Decode with the same canonical text rules as v8. Parse token indexes first, infe
 
 ### Phrase-v9 binary model
 
-The runtime asset is 81,716 bytes. Offsets below are zero-based, with exclusive ends. The canonical JSON SHA-256 is `fd20cca56b7d49ccf6827c1b0aab688fe2b3c2d344c03c8cd88b37b34e611cad`; the binary SHA-256 is `05a8d0c582a708764143ecf8d2db35c91667067f80b61ea468acd0e62ba6fd9f`.
+The runtime asset is 81,716 bytes. Offsets below are zero-based, with exclusive ends. The canonical JSON SHA-256 is `1e4df6fb95511f1072e269354df7d44b41291a4ca975e0ae25d39d2c04f16d1a`; the binary SHA-256 is `a9c9a832ece608ab69d9a35e5f9e6196871fe4d0fe759f89ebe3679f53909d81`.
 
 | Bytes | Content |
 | --- | --- |
@@ -50,8 +50,10 @@ The runtime asset is 81,716 bytes. Offsets below are zero-based, with exclusive 
 | 50,996–57,140 | Packed one-bit high parts of middle offsets |
 | 57,140–81,716 | 24,576 ending offsets |
 
-A two-letter spelling has code `26 × first + second`, using zero-based alphabet indexes. Its presence bit is numbered from the least-significant bit of the first byte; the last four bits are zero padding. Pool IDs enumerate the 512 present two-letter codes in ascending order, followed by the 106 sorted three-letter base-26 codes. A three-letter code is `676 × first + 26 × second + third` and must be below 17,576.
+A two-letter spelling has code `26 × first + second`, using zero-based alphabet indexes. Its presence bit is numbered from the least-significant bit of the first byte. Bit 7 of the last byte marks the sparse model revision; bits 4–6 are zero padding. Pool IDs enumerate the present two-letter codes in ascending order, followed by the sorted three-letter base-26 codes. The pinned model has 459 pairs and 106 triples. A three-letter code is `676 × first + 26 × second + third` and must be below 17,576.
 
-The 1,024 spelling references correspond to beginning, ending, then middle token IDs. Each reference combines its low byte with a two-bit high part shifted left eight bits; four high parts occupy each byte, least-significant first. Beginning ID at index `i` is `(i + delta[i]) % 256`. Rows 0–255 follow this beginning order; rows 256–767 follow middle token IDs 512–1023. For each row, the 64 middle offsets are stored row-major with a low byte and one high bit, packed eight per byte least-significant first; add 512 for the token ID. The 32 row-major ending offsets are bytes; add 256 for the token ID. Shared spellings do not share context rows, and row order is part of the mapping.
+The 1,024 spelling references correspond to beginning, ending, then middle token IDs. Each reference combines its low byte with a two-bit high part shifted left eight bits; four high parts occupy each byte, least-significant first. Reference `1023` means the role-specific token is absent. The JSON reference represents absent tokens as `null`. Beginning ID at index `i` is `(i + delta[i]) % 256`. Rows 0–255 follow this beginning order; rows 256–767 follow middle token IDs 512–1023. For each row, the 64 middle offsets are stored row-major with a low byte and one high bit, packed eight per byte least-significant first; add 512 for the token ID. The 32 row-major ending offsets are bytes; add 256 for the token ID. Shared spellings do not share context rows, and row order is part of the mapping.
+
+A generated model must store text for exactly the role-specific token IDs reachable through its actual layouts and allowed row prefixes; unselected slots are absent, and every spelling in the pool must occur in at least one reachable role. This rule does not change the frozen v8 model. The sparse marker distinguishes this revision from earlier v9 binaries; loaders for one revision cannot read the other.
 
 Check the binary digest before loading an asset obtained separately: structural validation alone cannot detect a reordered but otherwise valid row.

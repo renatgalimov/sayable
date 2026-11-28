@@ -24,7 +24,8 @@ def decode(model, phrase_text):
     lengths, digits = [], []
 
     def take(rest, row):
-        matches = [(digit, token) for digit, token in enumerate(row) if rest.startswith(text[token])]
+        matches = [(digit, token) for digit, token in enumerate(row)
+                   if text[token] is not None and rest.startswith(text[token])]
         assert len(matches) <= 1
         return matches[0] if matches else None
 
@@ -81,6 +82,58 @@ def synthetic_model():
 
 
 class PhraseTests(unittest.TestCase):
+    def test_v9_reachability__when_middle_slots_have_narrow_widths__should_exclude_unusable_paths(self):
+        model = synthetic_model()
+        model['version'] = 'phrase-v9'
+        model['begin'] = list(range(256))
+        model['contexts'] = phrase.contexts(model['begin'])
+        model['middle'] = [[512] * 64 for _ in model['contexts']]
+        model['end32'] = [list(range(256, 288)) for _ in model['contexts']]
+        model['middle'][phrase.context(model, 512)][0] = 513
+        model['middle'][phrase.context(model, 512)][32] = 514
+        model['middle'][phrase.context(model, 513)][0] = 515
+        self.assertEqual(phrase.reachable_token_ids(model), set(range(288)) | {512, 513})
+
+    def test_v9_validate__when_token_slots_disagree_with_reachability__should_reject(self):
+        model = json.loads((Path(__file__).resolve().parents[1] / 'models/phrase-v9.json').read_bytes())
+        reachable = phrase.reachable_token_ids(model)
+        for token_id, spelling in ((0, None), (800, 'eq')):
+            mutated = copy.deepcopy(model)
+            mutated['tokens'] = [token if i in reachable else None for i, token in enumerate(model['tokens'])]
+            mutated['tokens'][token_id] = spelling
+            with self.subTest(token_id=token_id), self.assertRaisesRegex(AssertionError, 'exactly match reachability'):
+                phrase.validate(mutated, [], [], [])
+
+    def test_v8_validate__when_token_is_missing__should_reject(self):
+        root = Path(__file__).resolve().parents[1]
+        model = json.loads((root / 'models/phrase-v8.json').read_bytes())
+        model['tokens'][-1] = None
+        words = phrase.corpus_words(root / 'models/training-data/phrase-words.txt.xz')
+        with self.assertRaises(AssertionError):
+            phrase.validate(model, words, [], [])
+
+    def test_v9_validate__when_sparse_model_spells_blocklisted_term__should_reject(self):
+        root = Path(__file__).resolve().parents[1]
+        model = json.loads((root / 'models/phrase-v9.json').read_bytes())
+        words = phrase.corpus_words(root / 'models/training-data/phrase-words.txt.xz')
+        start, anywhere = phrase.blocklist(root / 'models/training-data/blocklist.txt.xz')
+        phrase.validate(model, words, start, anywhere)
+        begin = model['begin'][0]
+        ending = model['end32'][phrase.context(model, begin)][0]
+        blocked = phrase.text_of(model['tokens'][begin]) + phrase.text_of(model['tokens'][ending])
+        with self.assertRaisesRegex(AssertionError, 'offensive word'):
+            phrase.validate(model, words, start, anywhere + [blocked])
+
+    def test_v9_validate__when_missing_context_offers_relaxed_token__should_reject(self):
+        root = Path(__file__).resolve().parents[1]
+        model = json.loads((root / 'models/phrase-v9.json').read_bytes())
+        ctx = next(i for i in model['contexts'] if model['tokens'][i] is None)
+        relaxed = next(int(i) for i in model['relaxed'] if int(i) >= 512)
+        model['middle'][phrase.context(model, ctx)][0] = relaxed
+        words = phrase.corpus_words(root / 'models/training-data/phrase-words.txt.xz')
+        with self.assertRaisesRegex(AssertionError, 'offers a relaxed middle'):
+            phrase.validate(model, words, [], [])
+
     def test_corpus_folds_accents_before_extracting_words(self):
         with tempfile.TemporaryDirectory() as tmp:
             corpus = Path(tmp) / "corpus"

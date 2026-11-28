@@ -1,6 +1,8 @@
 """Tests for the shared model and vectors."""
 import csv
+import copy
 import hashlib
+import itertools
 import json
 import lzma
 import random
@@ -14,7 +16,56 @@ MODEL = ROOT / 'models' / 'phrase-v8.json'
 VECTORS = ROOT / 'tests' / 'vectors' / 'phrase-v8.json'
 
 
+def get_reachable_mapping_hash(model):
+    layouts = sorted(layout for count in (3, 4)
+                     for layout in itertools.product((2, 3, 4), repeat=count)
+                     if sum(layout) == 10)
+    rows = {token: row for row, token in enumerate(model['contexts'])}
+    tokens = set(model['begin'])
+    middle, ending = set(), set()
+    for layout in layouts:
+        widths = iter((6, 5, 5, 5) if len(layout) == 3 else (4, 4))
+        for length in layout:
+            current = set(model['begin'])
+            for _ in range(length - 2):
+                width = next(widths)
+                choices = {(rows[token], digit) for token in current for digit in range(1 << width)}
+                middle.update(choices)
+                current = {model['middle'][row][digit] for row, digit in choices}
+                tokens.update(current)
+            choices = {(rows[token], digit) for token in current for digit in range(32)}
+            ending.update(choices)
+            tokens.update(model['end32'][row][digit] for row, digit in choices)
+    mapping = {
+        'begin': model['begin'],
+        'tokens': [[token, model['tokens'][token]] for token in sorted(tokens)],
+        'middle': [[row, digit, model['middle'][row][digit]] for row, digit in sorted(middle)],
+        'ending': [[row, digit, model['end32'][row][digit]] for row, digit in sorted(ending)],
+    }
+    return hashlib.sha256(json.dumps(mapping, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
 class ReleasedModelTests(unittest.TestCase):
+    def test_v9_mapping__when_reachable__should_match_pre_pruning_digest(self):
+        model = json.loads((ROOT / 'models' / 'phrase-v9.json').read_bytes())
+        self.assertEqual(get_reachable_mapping_hash(model),
+                         'a05ab06a116ea074f064fffd6938a726ebe04dc25599b08043a0085006b8164e')
+
+    def test_v9_mapping_digest__when_reachable_choice_changes__should_differ(self):
+        model = json.loads((ROOT / 'models' / 'phrase-v9.json').read_bytes())
+        changed = copy.deepcopy(model)
+        changed['middle'][0][0] = changed['middle'][0][1]
+        self.assertNotEqual(get_reachable_mapping_hash(changed),
+                            'a05ab06a116ea074f064fffd6938a726ebe04dc25599b08043a0085006b8164e')
+
+    def test_v9_model__when_generated__should_omit_unreachable_spellings(self):
+        model = json.loads((ROOT / 'models' / 'phrase-v9.json').read_bytes())
+        missing = {800, 877, 891, 895, 896, 910, 911, 923, 928, 930, 934, 949, 953, 954, 956, 959, 962, 963, 965, 967, 970, 972, 973, 977, 981, 983, 984, 985, 986, 990, 991, 992, 995, 996, 997, 998, 999, 1002, 1004, 1005, 1006, 1009, 1010, 1011, 1012, 1013, 1014, 1015, 1017, 1018, 1019, 1021, 1022, 1023}
+        unused = set('bj bv cj cs cw dg dk dv eq fd gc gp gz hc hj hp hs hv jg jl jy kv lq lr mh mq mz nq nx oq pf pn qe ql qn qq qs qt rq sq tc td uq vn vt wl ws xc xp xs xx yz zw'.split())
+        self.assertEqual({i for i, token in enumerate(model['tokens']) if token is None}, missing)
+        self.assertFalse(unused & {token.strip('^$') for token in model['tokens'] if token is not None})
+        self.assertIn('^wh', model['tokens'][:256])
+
     @classmethod
     def setUpClass(cls):
         cls.model = json.loads(MODEL.read_bytes())
@@ -49,11 +100,11 @@ class ReleasedModelTests(unittest.TestCase):
         model_bytes = (ROOT / 'models' / 'phrase-v9.json').read_bytes()
         model = json.loads(model_bytes)
         fixtures = json.loads((VECTORS.parent / 'phrase-v9.json').read_bytes())
-        token_lengths = [len(phrase.text_of(token)) for token in model['tokens']]
+        token_lengths = [len(phrase.text_of(token)) if token is not None else None for token in model['tokens']]
         self.assertEqual((model['version'], fixtures['model_version'], len(model['begin']),
                           set(token_lengths[:256]), set(token_lengths[256:512]), set(token_lengths[512:]),
                           len(fixtures['vectors']), len(fixtures['invalid'])),
-                         ('phrase-v9', 'phrase-v9', 256, {2}, {2, 3}, {2}, 1043, 22))
+                         ('phrase-v9', 'phrase-v9', 256, {2}, {2, 3}, {2, None}, 1043, 22))
         self.assertEqual(hashlib.sha256(model_bytes).hexdigest(), fixtures['model_sha256'])
         self.assertEqual(tuple(vector['value_hex'] for vector in fixtures['vectors']),
                          tuple(vector['value_hex'] for vector in self.vectors['vectors']))

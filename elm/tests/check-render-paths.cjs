@@ -5,7 +5,7 @@ const { Elm } = require(path.resolve(process.argv[2]));
 const root = path.join(__dirname, '../..');
 const model = [...fs.readFileSync(path.join(root, 'models/phrase-v9.bin'))];
 const json = JSON.parse(fs.readFileSync(path.join(root, 'models/phrase-v9.json')));
-const tokens = json.tokens.map(token => token.replace(/^\^|\$$/g, ''));
+const tokens = json.tokens.map(token => token && token.replace(/^\^|\$$/g, ''));
 const contexts = new Map(json.contexts.map((id, i) => [id, i]));
 function layouts(remaining, slots) {
   if (!remaining) return [[]];

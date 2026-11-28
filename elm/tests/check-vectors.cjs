@@ -6,7 +6,7 @@ const repository = path.join(__dirname, '..', '..');
 const crypto = require('node:crypto');
 const binary = fs.readFileSync(path.join(repository, 'models/phrase-v9.bin'));
 function verifyModel(bytes) {
-    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), '05a8d0c582a708764143ecf8d2db35c91667067f80b61ea468acd0e62ba6fd9f');
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), 'a9c9a832ece608ab69d9a35e5f9e6196871fe4d0fe759f89ebe3679f53909d81');
 }
 verifyModel(binary);
 const swapped = Buffer.from(binary);

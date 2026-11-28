@@ -101,7 +101,7 @@ def build_vocabulary(words, start_terms=(), anywhere_terms=(), *, version=VERSIO
 
 
 def text_of(token):
-    return token.removeprefix("^").removesuffix("$")
+    return None if token is None else token.removeprefix("^").removesuffix("$")
 
 
 def segment(word, begin_ids, middle_ids, end_ids, frequency):
@@ -343,11 +343,15 @@ def violations(model, terms, causes=None):
         token, state, middles = item
         row = context(model, token)
         for ending in model["end32"][row]:
+            if text[ending] is None:
+                continue
             if terms.feed(state, text[ending])[1]:
                 found.add((token, ending))
                 hits.append((item, ending))
         if middles < MAX_WORD - 2:
             for middle in model["middle"][row]:
+                if text[middle] is None:
+                    continue
                 following, hit = terms.feed(state, text[middle])
                 if hit:
                     found.add((token, middle))
@@ -477,7 +481,7 @@ def compile_model(corpus_path, blocklist_path, max_rounds=100, *, version=VERSIO
         raise ValueError(f"offensive words still reachable after {max_rounds} rounds: {rounds}")
     assert not set(begin) & {int(ctx) for ctx in relaxed}, "a chosen beginning needs a lower join minimum"
     model["banned"] = {str(ctx): sorted(b) for ctx, b in banned.items() if b}
-    validate(model, words, start_terms, anywhere_terms)
+    validate(model, words, start_terms, anywhere_terms, _rich=True)
     statistics = report(model, counts)
     statistics["statistics"].update({
         "blocklist_terms_checked": len(start_terms) + len(anywhere_terms),
@@ -487,22 +491,31 @@ def compile_model(corpus_path, blocklist_path, max_rounds=100, *, version=VERSIO
         "relaxed_contexts": len(relaxed),
         "unreachable_middles": len(unreachable),
     })
+    if version == SHORT_VERSION:
+        reachable = reachable_token_ids(model)
+        model["tokens"] = [token if i in reachable else None for i, token in enumerate(model["tokens"])]
     return model, statistics
 
 
-def validate(model, words, start_terms, anywhere_terms):
+def validate(model, words, start_terms, anywhere_terms, *, _rich=False):
     if not __debug__:
         raise RuntimeError("validate() is all asserts: run it without -O")
     text = [text_of(t) for t in model["tokens"]]
+    present = [token for token in text if token is not None]
     seen = trigram_counts(words)
     trigrams = {minimum: letter_trigrams(None, minimum, seen) for minimum in range(1, MIN_TRIGRAM_WORDS + 1)}
-    assert not any(re.search(r"(.)\1\1", piece) for piece in text), "a token has a letter three times in a row"
-    assert all(len(t) >= MIN_TOKEN and t.isascii() and t.isalpha() and t.islower() for t in text)
+    assert not any(re.search(r"(.)\1\1", piece) for piece in present), "a token has a letter three times in a row"
+    assert all(len(t) >= MIN_TOKEN and t.isascii() and t.isalpha() and t.islower() for t in present)
     if model.get("version") == SHORT_VERSION:
-        assert all(len(token) <= 3 for token in text), "phrase-v9 tokens must contain 2–3 letters"
-        assert all(len(token) == 2 for token in text[:NUM_BEGIN] + text[NUM_BEGIN + NUM_END:]), (
+        assert all(len(token) <= 3 for token in present), "phrase-v9 tokens must contain 2–3 letters"
+        assert all(len(token) == 2 for token in text[:NUM_BEGIN] + text[NUM_BEGIN + NUM_END:] if token is not None), (
             "phrase-v9 beginning and middle tokens must contain exactly two letters"
         )
+        if not _rich:
+            reachable = reachable_token_ids(model)
+            assert {i for i, token in enumerate(text) if token is not None} == reachable, "v9 token slots must exactly match reachability"
+    else:
+        assert len(present) == len(text), "only phrase-v9 tokens may be absent"
     begin_size = NUM_BEGIN if model.get("version") == SHORT_VERSION else BEGIN_SIZE
     begin = [text[i] for i in model["begin"]]
     assert len(begin) == begin_size and all(i < 256 for i in model["begin"])
@@ -514,13 +527,15 @@ def validate(model, words, start_terms, anywhere_terms):
         m, e = model["middle"][index], model["end32"][index]
         assert len(m) == MIDDLE_SIZE and all(512 <= i < 1024 for i in m)
         assert len(e) == END_SIZE and all(256 <= i < 512 for i in e)
-        union = [text[i] for i in m + e]
+        union = [text[i] for i in m + e if text[i] is not None]
         assert all(not conflicts(a, b) for a, b in itertools.combinations(union, 2)), f"context {index} not prefix-free"
+        assert not {str(t) for t in m} & model["relaxed"].keys(), f"context {index} offers a relaxed middle"
         previous = text[ctx]
+        if previous is None:
+            continue
         minimum = model["relaxed"].get(str(ctx), MIN_TRIGRAM_WORDS)
         assert all(joins_well(previous, piece, trigrams[minimum]) for piece in union), f"context {index} has an implausible join"
         assert all(triple_free(previous, piece) for piece in union), f"context {index}: three in a row"
-        assert not {str(t) for t in model["middle"][index]} & model["relaxed"].keys(), f"context {index} offers a relaxed middle"
         if ctx < NUM_BEGIN and not has_vowel(previous):
             assert all(has_vowel(piece) for piece in union), f"beginning {previous!r} allows a word with no vowel"
     assert not {str(t) for t in model["begin"]} & model["relaxed"].keys(), "a chosen beginning has a relaxed row"
@@ -566,6 +581,22 @@ def middle_widths(version, layout):
     if version == SHORT_VERSION:
         return (6, 5, 5, 5) if len(layout) == 3 else (4, 4)
     return (6,) * sum(word_length - 2 for word_length in layout)
+
+
+def reachable_token_ids(model):
+    """Walk actual layout positions and their phrase-global middle widths."""
+    reached = set(model["begin"])
+    for layout in layouts():
+        widths = iter(middle_widths(model.get("version"), layout))
+        for length in layout:
+            current = set(model["begin"])
+            for _ in range(length - 2):
+                limit = 1 << next(widths)
+                current = {token for previous in current
+                           for token in model["middle"][context(model, previous)][:limit]}
+                reached.update(current)
+            reached.update(token for previous in current for token in model["end32"][context(model, previous)])
+    return reached
 
 
 def encode(model, value):

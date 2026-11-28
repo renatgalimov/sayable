@@ -472,11 +472,11 @@ parseSuffix tables { previousToken, remainingText, middlesRemaining, digitsRever
 
 
 {-| Finds the first row token that prefixes the remaining text and returns its digit and remainder. -}
-matchToken : Array String -> Array Int -> String -> Maybe TokenMatch
+matchToken : Array (Maybe String) -> Array Int -> String -> Maybe TokenMatch
 matchToken tokens row remaining =
     let
         lookupToken token =
-            Array.get token tokens |> Maybe.map (Tuple.pair token)
+            Array.get token tokens |> Maybe.withDefault Nothing |> Maybe.map (Tuple.pair token)
 
         findPrefix digit =
             let
@@ -497,7 +497,11 @@ matchToken tokens row remaining =
                     findPrefix (digit + 1)
 
                 Nothing ->
-                    Nothing
+                    if digit < Array.length row then
+                        findPrefix (digit + 1)
+
+                    else
+                        Nothing
     in
     findPrefix 0
 

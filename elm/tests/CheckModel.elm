@@ -29,7 +29,7 @@ check values =
                     Model.decoding model
             in
             Encode.object
-                [ ( "tokens", Encode.array Encode.string tables.tokens )
+                [ ( "tokens", Encode.array (Maybe.map Encode.string >> Maybe.withDefault Encode.null) tables.tokens )
                 , ( "begin", Encode.array Encode.int tables.beginnings )
                 , ( "middle", Encode.array (Encode.array Encode.int) tables.middleRows )
                 , ( "end32", Encode.array (Encode.array Encode.int) tables.endingRows )

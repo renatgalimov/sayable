@@ -6,6 +6,7 @@ import Bytes exposing (Bytes)
 import Bytes.Decode as Decode exposing (Decoder)
 import Dict exposing (Dict)
 import Result exposing (andThen, fromMaybe)
+import Set
 
 
 type alias ModelError =
@@ -17,7 +18,7 @@ type Tables
 
 
 type alias DecodingTables =
-    { tokens : Array String
+    { tokens : Array (Maybe String)
     , beginnings : Array Int
     , middleRows : Array (Array Int)
     , endingRows : Array (Array Int)
@@ -84,6 +85,9 @@ decodeModelBody : Int -> ModelHeader -> Decoder (Result ModelError Tables)
 decodeModelBody width header =
     if header.magic /= "\u{0009}phrase-v9" then
         Decode.succeed (Err "Invalid model header")
+
+    else if Bitwise.and 128 (get 84 header.pairBits) == 0 then
+        Decode.succeed (Err "Invalid sparse model marker")
 
     else if width /= 81504 + 2 * header.tripleCount then
         Decode.succeed (Err ("Invalid model length: expected " ++ String.fromInt (81504 + 2 * header.tripleCount) ++ " bytes, received " ++ String.fromInt width))
@@ -153,7 +157,7 @@ build { prefix, middleHighBits, endingBytes } =
             get i referenceBytes + 256 * Bitwise.and 3 (Bitwise.shiftRightZfBy (2 * modBy 4 i) (get (i // 4) referenceHighBits))
 
         tokens =
-            Array.initialize 1024 (\i -> Array.get (refAt i) pool |> Maybe.withDefault "")
+            Array.initialize 1024 (\i -> Array.get (refAt i) pool)
 
         beginnings =
             Array.initialize 256 (\i -> modBy 256 (i + get i beginningDeltas))
@@ -168,13 +172,18 @@ build { prefix, middleHighBits, endingBytes } =
             Array.initialize 768 (\row -> Array.initialize 32 (\i -> 256 + get (row * 32 + i) endingBytes))
 
         validToken ( i, text ) =
-            String.length text == 2 || (i >= 256 && i < 512 && String.length text == 3)
+            case text of
+                Nothing ->
+                    True
+
+                Just value ->
+                    String.length value == 2 || (i >= 256 && i < 512 && String.length value == 3)
 
         validRow row =
             prefixFree tokens (Array.toList (Array.get row middleRows |> Maybe.withDefault Array.empty) ++ Array.toList (Array.get row endingRows |> Maybe.withDefault Array.empty))
 
         firstInvalidReference =
-            List.range 0 1023 |> List.filter (\i -> refAt i >= Array.length pool) |> List.head
+            List.range 0 1023 |> List.filter (\i -> refAt i /= 1023 && refAt i >= Array.length pool) |> List.head
 
         firstInvalidToken =
             Array.toIndexedList tokens |> List.filter (not << validToken) |> List.head
@@ -183,11 +192,8 @@ build { prefix, middleHighBits, endingBytes } =
         firstInvalidTriple =
             List.filter (\i -> i >= 17576) tripleCodes |> List.head
     in
-    if Bitwise.and 240 (get 84 pairBits) /= 0 then
+    if Bitwise.and 112 (get 84 pairBits) /= 0 then
         Err "Invalid token pool: reserved pair bits are set"
-
-    else if List.length pairCodes /= 512 then
-        Err ("Invalid token pool: expected 512 pairs, received " ++ String.fromInt (List.length pairCodes))
 
     else if not (strictlyIncreasing tripleCodes) then
         Err "Invalid token pool: triple codes are not strictly increasing"
@@ -224,18 +230,32 @@ build { prefix, middleHighBits, endingBytes } =
                                 , endingRows = endingRows
                                 , contextRows = contextRows
                                 }
-                                |> Result.map
+                                |> andThen
                                     (\render ->
-                                        Tables
-                                            { decode =
-                                                { tokens = tokens
-                                                , beginnings = beginnings
-                                                , middleRows = middleRows
-                                                , endingRows = endingRows
-                                                , contextRows = contextRows
-                                                }
-                                            , render = render
-                                            }
+                                        let
+                                            referenced =
+                                                List.range 0 1023 |> List.map refAt |> List.filter ((/=) 1023) |> Set.fromList
+
+                                            orphan =
+                                                List.range 0 (Array.length pool - 1) |> List.filter (\i -> not (Set.member i referenced)) |> List.head
+                                        in
+                                        case orphan of
+                                            Just i ->
+                                                Err ("Invalid token pool: unreferenced spelling " ++ (Array.get i pool |> Maybe.withDefault ""))
+
+                                            Nothing ->
+                                                Ok
+                                                    (Tables
+                                                        { decode =
+                                                            { tokens = tokens
+                                                            , beginnings = beginnings
+                                                            , middleRows = middleRows
+                                                            , endingRows = endingRows
+                                                            , contextRows = contextRows
+                                                            }
+                                                        , render = render
+                                                        }
+                                                    )
                                     )
 
 
@@ -251,7 +271,7 @@ strictlyIncreasing values =
 
 
 {-| Check that the referenced, present token strings are pairwise prefix-free. -}
-prefixFree : Array String -> List Int -> Bool
+prefixFree : Array (Maybe String) -> List Int -> Bool
 prefixFree tokens ids =
     let
         check words =
@@ -262,7 +282,7 @@ prefixFree tokens ids =
                 _ ->
                     True
     in
-    ids |> List.filterMap (\i -> Array.get i tokens) |> List.sort |> check
+    ids |> List.filterMap (\i -> Array.get i tokens |> Maybe.withDefault Nothing) |> List.sort |> check
 
 
 type Beginning
@@ -293,7 +313,7 @@ type alias First =
 
 
 type alias Source =
-    { tokens : Array String
+    { tokens : Array (Maybe String)
     , beginnings : Array Int
     , middleRows : Array (Array Int)
     , endingRows : Array (Array Int)
@@ -305,44 +325,93 @@ type alias Source =
 compileRender : Source -> Result String Graph
 compileRender source =
     let
+        tokenText id =
+            Array.get id source.tokens |> Maybe.withDefault Nothing |> fromMaybe ("missing token " ++ String.fromInt id)
+
+        middleChoices count token =
+            Dict.get token source.contextRows
+                |> fromMaybe ("missing context for token " ++ String.fromInt token)
+                |> andThen (\context -> renderRow 64 context source.middleRows)
+                |> Result.map (List.take count)
+
         leaf token =
             Result.map2 Tuple.pair
-                (Array.get token source.tokens |> fromMaybe ("missing token " ++ String.fromInt token))
+                (tokenText token)
                 (Dict.get token source.contextRows |> fromMaybe ("missing context for token " ++ String.fromInt token))
                 |> andThen
-                    (\( tokenText, context ) ->
+                    (\( text, context ) ->
                         renderRow 32 context source.endingRows
-                            |> andThen (traverse (\id -> Array.get id source.tokens |> fromMaybe ("missing ending token " ++ String.fromInt id)))
-                            |> Result.map (\endings -> { text = tokenText, endings = Array.fromList endings })
+                            |> andThen (traverse tokenText)
+                            |> Result.map (\endings -> { text = text, endings = Array.fromList endings })
                     )
 
-        choices context available =
-            renderRow 64 context source.middleRows
-                |> andThen (traverse (\id -> Array.get (id - 512) available |> fromMaybe ("invalid middle token " ++ String.fromInt id)))
+        choices count token available =
+            middleChoices count token
+                |> andThen (traverse (\id -> Dict.get id available |> fromMaybe ("invalid middle token " ++ String.fromInt id)))
                 |> Result.map Array.fromList
 
         next leaves token =
-            Result.map2 Tuple.pair
-                (Array.get (token - 512) leaves |> fromMaybe ("invalid middle token " ++ String.fromInt token))
-                (Dict.get token source.contextRows |> fromMaybe ("missing context for token " ++ String.fromInt token))
-                |> andThen (\( tokenLeaf, context ) -> choices context leaves |> Result.map (\middles -> { leaf = tokenLeaf, middles = middles }))
+            Dict.get token leaves
+                |> fromMaybe ("invalid middle token " ++ String.fromInt token)
+                |> andThen (\tokenLeaf -> choices 32 token leaves |> Result.map (\middles -> { leaf = tokenLeaf, middles = middles }))
 
         first nexts token =
-            Result.map2 Tuple.pair
-                (leaf token)
-                (Dict.get token source.contextRows |> fromMaybe ("missing context for token " ++ String.fromInt token))
-                |> andThen (\( tokenLeaf, context ) -> choices context nexts |> Result.map (\middles -> { leaf = tokenLeaf, middles = middles }))
+            leaf token
+                |> andThen (\tokenLeaf -> choices 64 token nexts |> Result.map (\middles -> { leaf = tokenLeaf, middles = middles }))
+
+        collect count ids =
+            traverse (middleChoices count) ids |> Result.map (Set.fromList << List.concat)
     in
     if Array.length source.beginnings /= 256 then
         Err "Invalid beginning row length"
 
     else
-        traverse leaf (List.range 512 1023)
-            |> Result.map Array.fromList
-            |> andThen (\leaves -> traverse (next leaves) (List.range 512 1023))
-            |> Result.map Array.fromList
+        collect 64 (Array.toList source.beginnings)
             |> andThen
-                (\nexts -> traverse (first nexts) (Array.toList source.beginnings))
+                (\firstIds ->
+                    collect 32 (Set.toList firstIds)
+                        |> Result.map (\secondIds -> { firstMiddleIds = firstIds, reachableMiddleIds = Set.union firstIds secondIds })
+                )
+            |> andThen
+                (\middleIds ->
+                    let
+                        contexts =
+                            Array.toList source.beginnings ++ Set.toList middleIds.reachableMiddleIds
+                    in
+                    traverse
+                        (\id ->
+                            Dict.get id source.contextRows
+                                |> fromMaybe ("missing context for token " ++ String.fromInt id)
+                                |> andThen (\context -> renderRow 32 context source.endingRows)
+                        )
+                        contexts
+                        |> Result.map (\endings -> { middleIds = middleIds, reachable = Set.fromList (contexts ++ List.concat endings) })
+                )
+            |> andThen
+                (\graphIds ->
+                    let
+                        unusedPresent =
+                            List.range 0 1023
+                                |> List.filter (\id -> not (Set.member id graphIds.reachable) && (Array.get id source.tokens |> Maybe.withDefault Nothing) /= Nothing)
+                    in
+                    case List.head unusedPresent of
+                        Just id ->
+                            Err ("Invalid model: unused " ++ (if id < 256 then "beginning" else if id < 512 then "ending" else "middle") ++ " token " ++ String.fromInt id ++ " is present")
+
+                        Nothing ->
+                            Ok graphIds.middleIds
+                )
+            |> andThen
+                (\middleIds ->
+                    traverse (\id -> leaf id |> Result.map (Tuple.pair id)) (Set.toList middleIds.reachableMiddleIds)
+                        |> Result.map (\leaves -> { firstMiddleIds = middleIds.firstMiddleIds, leaves = Dict.fromList leaves })
+                )
+            |> andThen
+                (\compiled ->
+                    traverse (\id -> next compiled.leaves id |> Result.map (Tuple.pair id)) (Set.toList compiled.firstMiddleIds)
+                        |> Result.map Dict.fromList
+                )
+            |> andThen (\nexts -> traverse (first nexts) (Array.toList source.beginnings))
             |> Result.map (Graph << Array.fromList)
 
 

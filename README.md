@@ -69,7 +69,7 @@ node tests/check-render-paths.cjs elm-stuff/check-render-paths.js
 node tests/check-render-types.cjs "$(command -v elm)"
 ```
 
-The binary is 81,716 bytes raw and 63,795 bytes gzip (Node.js 22, level 9). On the development machine, 15 optimized Node.js 22 runs measured a 0.023 ms median cached file read and 59.6 ms median worker initialization; the latter includes Elm flag decoding, conversion to `Bytes`, model validation, render graph compilation and port delivery, but not file I/O. The first initialization took 98.5 ms, and preparing the JavaScript byte array took 3.3 ms. Timings and gzip size vary by runtime and machine. Reproduce them from `elm/` with:
+The binary is 81,716 bytes raw and 63,793 bytes gzip (Node.js 22, level 9). On the development machine, 15 optimized Node.js 22 runs measured a 0.013 ms median cached file read and 83.7 ms median worker initialization; the latter includes Elm flag decoding, conversion to `Bytes`, model validation, render graph compilation and port delivery, but not file I/O. The first initialization took 130.2 ms, and preparing the JavaScript byte array took 3.0 ms. Timings and gzip size vary by runtime and machine. Reproduce them from `elm/` with:
 
 ```sh
 elm make tests/BenchmarkModel.elm --optimize --output=elm-stuff/benchmark-model.js
