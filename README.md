@@ -44,7 +44,7 @@ PhraseV9.decode model "bleviolo ugcino batara" -- Ok "0000deadbeefcafe"
 PhraseV9.decode model "??? maan maan" -- Err (PhraseV9.InvalidPhrase "invalid word: ???")
 ```
 
-`decode` returns `InvalidPhrase String` with a reason for rejected input, including length, word count, malformed words, layout, or an out-of-range digit's zero-based word and digit positions, value, and bit width. `encode` returns `InvalidHex String` with the actual length or the first invalid character and its zero-based position; length is checked first. An unexpected rendering failure returns `RenderError String` with its cause. `loadModel` returns a string describing a binary decoding or model validation failure.
+`decode` returns `InvalidPhrase String` with a reason for rejected input, including length, word count, malformed words, layout, or an out-of-range digit's zero-based word and digit positions, value, and bit width. `encode` returns `InvalidHex String` with the actual length or the first invalid character and its zero-based position; length is checked first. An unexpected rendering failure returns `RenderError String` with its cause. `loadModel` returns a string describing a binary decoding or model validation failure. The lower-level `Bits.read` now returns named fields for the value and remaining buffer; `Bits.write` accepts a record with the bit width and value. Code using the earlier tuple or positional arguments must be updated.
 
 To regenerate the v9 tables from the bundled corpus, run the compiler command above with `--version phrase-v9` and `phrase-v9` output filenames. Drop `--check` to write the outputs. Run `python compiler/pack_phrase_v9.py` to regenerate the binary, or add `--check` to compare it without writing.
 

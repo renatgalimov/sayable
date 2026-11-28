@@ -1,10 +1,23 @@
-module Sayable.PhraseV9.Bits exposing (Buffer, empty, fromHex, isFull, read, toHex, write)
+module Sayable.PhraseV9.Bits exposing (BitField, Buffer, ReadBits, empty, fromHex, isFull, read, toHex, write)
 
 import Array exposing (Array)
+import Result exposing (andThen)
 
 
 type alias Buffer =
     { octets : Array Int, offset : Int }
+
+
+type alias ReadBits =
+    { value : Int
+    , remainingBits : Buffer
+    }
+
+
+type alias BitField =
+    { width : Int
+    , value : Int
+    }
 
 
 empty : Buffer
@@ -78,7 +91,7 @@ validate operation width buffer =
         Ok ()
 
 
-read : Int -> Buffer -> Result String ( Int, Buffer )
+read : Int -> Buffer -> Result String ReadBits
 read width buffer =
     validate "read" width buffer
         |> Result.map
@@ -91,19 +104,19 @@ read width buffer =
                         in
                         modBy 2 (byte // (2 ^ modBy 8 position)) * (2 ^ index)
                 in
-                ( List.range 0 (width - 1) |> List.map bit |> List.sum
-                , { buffer | offset = buffer.offset + width }
-                )
+                { value = List.range 0 (width - 1) |> List.map bit |> List.sum
+                , remainingBits = { buffer | offset = buffer.offset + width }
+                }
             )
 
 
-write : Int -> Int -> Buffer -> Result String Buffer
-write width digit buffer =
+write : BitField -> Buffer -> Result String Buffer
+write { width, value } buffer =
     validate "write" width buffer
-        |> Result.andThen
+        |> andThen
             (\_ ->
-                if digit < 0 || digit >= 2 ^ width then
-                    Err ("write at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: invalid value " ++ String.fromInt digit)
+                if value < 0 || value >= 2 ^ width then
+                    Err ("write at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: invalid value " ++ String.fromInt value)
 
                 else
                     let
@@ -114,7 +127,7 @@ write width digit buffer =
                                 byte = Array.get byteIndex octets |> Maybe.withDefault 0
                                 place = 2 ^ modBy 8 position
                                 old = modBy 2 (byte // place)
-                                bit = modBy 2 (digit // (2 ^ index))
+                                bit = modBy 2 (value // (2 ^ index))
                             in
                             Array.set byteIndex (byte + (bit - old) * place) octets
                     in

@@ -20,6 +20,30 @@ type alias Tables =
     }
 
 
+type alias ModelHeader =
+    { magic : String
+    , pairBits : Array Int
+    , tripleCount : Int
+    }
+
+
+type alias ModelPrefix =
+    { pairBits : Array Int
+    , tripleCodeBytes : Array Int
+    , referenceBytes : Array Int
+    , referenceHighBits : Array Int
+    , beginningDeltas : Array Int
+    , middleLowBytes : Array Int
+    }
+
+
+type alias ModelSections =
+    { prefix : ModelPrefix
+    , middleHighBits : Array Int
+    , endingBytes : Array Int
+    }
+
+
 load : Bytes -> Result ModelError Tables
 load bytes =
     Decode.decode (modelDecoder (Bytes.width bytes)) bytes
@@ -40,24 +64,33 @@ readArray count =
 
 modelDecoder : Int -> Decoder (Result ModelError Tables)
 modelDecoder width =
-    Decode.map3 (\header bits count -> ( header, bits, count ))
+    Decode.map3 ModelHeader
         (Decode.string 10)
         (readArray 85)
         Decode.unsignedInt8
         |> Decode.andThen (decodeModelBody width)
 
 
-decodeModelBody : Int -> ( String, Array Int, Int ) -> Decoder (Result ModelError Tables)
-decodeModelBody width ( header, bits, count ) =
-    if header /= "\u{0009}phrase-v9" then
+decodeModelBody : Int -> ModelHeader -> Decoder (Result ModelError Tables)
+decodeModelBody width header =
+    if header.magic /= "\u{0009}phrase-v9" then
         Decode.succeed (Err "Invalid model header")
 
-    else if width /= 81504 + 2 * count then
-        Decode.succeed (Err ("Invalid model length: expected " ++ String.fromInt (81504 + 2 * count) ++ " bytes, received " ++ String.fromInt width))
+    else if width /= 81504 + 2 * header.tripleCount then
+        Decode.succeed (Err ("Invalid model length: expected " ++ String.fromInt (81504 + 2 * header.tripleCount) ++ " bytes, received " ++ String.fromInt width))
 
     else
-        Decode.map5 (build bits)
-            (readArray (2 * count))
+        Decode.map5
+            (\tripleCodeBytes referenceBytes referenceHighBits beginningDeltas middleLowBytes ->
+                { pairBits = header.pairBits
+                , tripleCodeBytes = tripleCodeBytes
+                , referenceBytes = referenceBytes
+                , referenceHighBits = referenceHighBits
+                , beginningDeltas = beginningDeltas
+                , middleLowBytes = middleLowBytes
+                }
+            )
+            (readArray (2 * header.tripleCount))
             (readArray 1024)
             (readArray 256)
             (readArray 256)
@@ -65,9 +98,12 @@ decodeModelBody width ( header, bits, count ) =
             |> Decode.andThen decodeModelRows
 
 
-decodeModelRows : (Array Int -> Array Int -> Result ModelError Tables) -> Decoder (Result ModelError Tables)
-decodeModelRows buildTables =
-    Decode.map2 buildTables (readArray 6144) (readArray 24576)
+decodeModelRows : ModelPrefix -> Decoder (Result ModelError Tables)
+decodeModelRows prefix =
+    Decode.map2
+        (\middleHighBits endingBytes -> build { prefix = prefix, middleHighBits = middleHighBits, endingBytes = endingBytes })
+        (readArray 6144)
+        (readArray 24576)
 
 
 get : Int -> Array Int -> Int
@@ -84,36 +120,39 @@ spelling size code =
         String.fromList [ Char.fromCode (97 + code // 676), Char.fromCode (97 + modBy 26 (code // 26)), Char.fromCode (97 + modBy 26 code) ]
 
 
-build : Array Int -> Array Int -> Array Int -> Array Int -> Array Int -> Array Int -> Array Int -> Array Int -> Result ModelError Tables
-build bits tripleBytes refs refHigh deltas middle middleHigh endings =
+build : ModelSections -> Result ModelError Tables
+build { prefix, middleHighBits, endingBytes } =
     let
+        { pairBits, tripleCodeBytes, referenceBytes, referenceHighBits, beginningDeltas, middleLowBytes } =
+            prefix
+
         pairCodes =
-            List.range 0 675 |> List.filter (\i -> Bitwise.and (get (i // 8) bits) (Bitwise.shiftLeftBy (modBy 8 i) 1) /= 0)
+            List.range 0 675 |> List.filter (\i -> Bitwise.and (get (i // 8) pairBits) (Bitwise.shiftLeftBy (modBy 8 i) 1) /= 0)
 
         tripleCodes =
-            List.range 0 (Array.length tripleBytes // 2 - 1)
-                |> List.map (\i -> 256 * get (2 * i) tripleBytes + get (2 * i + 1) tripleBytes)
+            List.range 0 (Array.length tripleCodeBytes // 2 - 1)
+                |> List.map (\i -> 256 * get (2 * i) tripleCodeBytes + get (2 * i + 1) tripleCodeBytes)
 
         pool =
             Array.fromList (List.map (spelling 2) pairCodes ++ List.map (spelling 3) tripleCodes)
 
         refAt i =
-            get i refs + 256 * Bitwise.and 3 (Bitwise.shiftRightZfBy (2 * modBy 4 i) (get (i // 4) refHigh))
+            get i referenceBytes + 256 * Bitwise.and 3 (Bitwise.shiftRightZfBy (2 * modBy 4 i) (get (i // 4) referenceHighBits))
 
         tokens =
             Array.initialize 1024 (\i -> Array.get (refAt i) pool |> Maybe.withDefault "")
 
         beginnings =
-            Array.initialize 256 (\i -> modBy 256 (i + get i deltas))
+            Array.initialize 256 (\i -> modBy 256 (i + get i beginningDeltas))
 
         middleAt i =
-            512 + get i middle + 256 * Bitwise.and 1 (Bitwise.shiftRightZfBy (modBy 8 i) (get (i // 8) middleHigh))
+            512 + get i middleLowBytes + 256 * Bitwise.and 1 (Bitwise.shiftRightZfBy (modBy 8 i) (get (i // 8) middleHighBits))
 
         middleRows =
             Array.initialize 768 (\row -> Array.initialize 64 (\i -> middleAt (row * 64 + i)))
 
         endingRows =
-            Array.initialize 768 (\row -> Array.initialize 32 (\i -> 256 + get (row * 32 + i) endings))
+            Array.initialize 768 (\row -> Array.initialize 32 (\i -> 256 + get (row * 32 + i) endingBytes))
 
         validToken ( i, text ) =
             String.length text == 2 || (i >= 256 && i < 512 && String.length text == 3)
@@ -131,7 +170,7 @@ build bits tripleBytes refs refHigh deltas middle middleHigh endings =
         firstInvalidTriple =
             List.filter (\i -> i >= 17576) tripleCodes |> List.head
     in
-    if Bitwise.and 240 (get 84 bits) /= 0 then
+    if Bitwise.and 240 (get 84 pairBits) /= 0 then
         Err "Invalid token pool: reserved pair bits are set"
 
     else if List.length pairCodes /= 512 then

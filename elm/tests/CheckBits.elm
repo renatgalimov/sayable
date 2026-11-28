@@ -3,6 +3,7 @@ port module CheckBits exposing (main)
 import Array
 import Json.Encode as Encode
 import Platform
+import Result exposing (andThen)
 import Sayable.PhraseV9.Bits as Bits
 
 
@@ -32,11 +33,11 @@ writeResult =
     result (\actual -> Encode.object [ ( "buffer", buffer actual ) ])
 
 
-readResult : Result String ( Int, Bits.Buffer ) -> Encode.Value
+readResult : Result String Bits.ReadBits -> Encode.Value
 readResult =
     result
-        (\( value, actual ) ->
-            Encode.object [ ( "value", Encode.int value ), ( "buffer", buffer actual ) ]
+        (\{ value, remainingBits } ->
+            Encode.object [ ( "value", Encode.int value ), ( "buffer", buffer remainingBits ) ]
         )
 
 
@@ -44,11 +45,11 @@ writeAndRead : Int -> Int -> Bits.Buffer -> Encode.Value
 writeAndRead width value initial =
     let
         written =
-            Bits.write width value initial
+            Bits.write { width = width, value = value } initial
     in
     Encode.object
         [ ( "write", writeResult written )
-        , ( "read", written |> Result.andThen (\actual -> Bits.read width { actual | offset = initial.offset }) |> readResult )
+        , ( "read", written |> andThen (\actual -> Bits.read width { actual | offset = initial.offset }) |> readResult )
         ]
 
 
@@ -68,27 +69,27 @@ main =
             , results <|
                 Encode.list identity
                     [ readResult (Bits.read -1 empty)
-                    , writeResult (Bits.write -1 0 empty)
+                    , writeResult (Bits.write { width = -1, value = 0 } empty)
                     , readResult (Bits.read 2 end)
-                    , writeResult (Bits.write 2 3 end)
+                    , writeResult (Bits.write { width = 2, value = 3 } end)
                     , readResult (Bits.read 1 short)
-                    , writeResult (Bits.write 1 0 short)
+                    , writeResult (Bits.write { width = 1, value = 0 } short)
                     , readResult (Bits.read 1 bad)
-                    , writeResult (Bits.write 1 0 bad)
+                    , writeResult (Bits.write { width = 1, value = 0 } bad)
                     , readResult (Bits.read 1 negative)
-                    , writeResult (Bits.write 2 -1 empty)
-                    , writeResult (Bits.write 2 4 empty)
-                    , writeResult (Bits.write 1 0 overwritten)
+                    , writeResult (Bits.write { width = 2, value = -1 } empty)
+                    , writeResult (Bits.write { width = 2, value = 4 } empty)
+                    , writeResult (Bits.write { width = 1, value = 0 } overwritten)
                     , writeAndRead 2 3 { empty | offset = 7 }
                     , readResult (Bits.read 0 { empty | offset = 64 })
                     , readResult (Bits.read 54 empty)
-                    , writeResult (Bits.write 0 0 { empty | offset = 65 })
+                    , writeResult (Bits.write { width = 0, value = 0 } { empty | offset = 65 })
                     , readResult (Bits.read 1 { empty | octets = Array.set 7 -1 empty.octets })
                     , writeAndRead 53 9007199254740991 empty
                     , writeAndRead 53 4503599627370496 empty
                     , writeAndRead 53 7357130391268301 empty
-                    , writeResult (Bits.write 0 0 { overwritten | offset = 64 })
-                    , writeResult (Bits.write 0 1 { overwritten | offset = 64 })
+                    , writeResult (Bits.write { width = 0, value = 0 } { overwritten | offset = 64 })
+                    , writeResult (Bits.write { width = 0, value = 1 } { overwritten | offset = 64 })
                     ]
             )
         , update = \msg model -> never msg
