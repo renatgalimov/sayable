@@ -109,11 +109,13 @@ type alias PhrasePackingState =
     }
 
 
+{-| Loads and validates the model tables from their binary representation. -}
 loadModel : Bytes -> Result ModelError Model
 loadModel bytes =
     ModelLoader.load bytes |> Result.map Model
 
 
+{-| Encodes 16 lowercase hexadecimal digits as a phrase, reporting invalid hex or rendering errors. -}
 encode : Model -> String -> Result EncodeError String
 encode (Model tables) hexadecimal =
     Bits.fromHex hexadecimal
@@ -121,6 +123,7 @@ encode (Model tables) hexadecimal =
         |> andThen (\bits -> renderBits tables bits |> Result.mapError RenderError)
 
 
+{-| Reads the low four bits as a layout index and renders the remaining bits as words. -}
 renderBits : Tables -> Bits.Buffer -> Result String String
 renderBits tables bits =
     Bits.read 4 bits
@@ -128,17 +131,18 @@ renderBits tables bits =
             (\{ value, remainingBits } ->
                 Array.get value shapeLayouts
                     |> fromMaybe ("invalid layout index: " ++ String.fromInt value)
-                    |> andThen
+                    |> Result.map
                         (\layout ->
-                            renderWords tables
-                                { layout = planWords (if List.length layout == 3 then ThreeWords else FourWords) FirstMiddle layout
-                                , remainingBits = remainingBits
-                                , wordsReversed = []
-                                }
+                            { layout = planWords (if List.length layout == 3 then ThreeWords else FourWords) FirstMiddle layout
+                            , remainingBits = remainingBits
+                            , wordsReversed = []
+                            }
                         )
             )
+        |> andThen (renderWords tables)
 
 
+{-| Decodes a three- or four-word phrase to lowercase hex, rejecting invalid phrases. -}
 decode : Model -> String -> Result DecodeError String
 decode (Model tables) phrase =
     splitPhrase phrase
@@ -146,6 +150,7 @@ decode (Model tables) phrase =
         |> andThen decodeWordDigits
 
 
+{-| Splits on literal spaces, rejecting phrases over 27 characters or outside three to four words. -}
 splitPhrase : String -> Result DecodeError (List String)
 splitPhrase phrase =
     if String.length phrase > 27 then
@@ -166,6 +171,7 @@ splitPhrase phrase =
             Ok words
 
 
+{-| Parses each word into token digits, reporting an invalid word if parsing fails. -}
 parseWords : ModelLoader.DecodingTables -> List String -> Result DecodeError (List (List Int))
 parseWords tables words =
     List.foldr
@@ -178,6 +184,7 @@ parseWords tables words =
         words
 
 
+{-| Finds the token-count layout and packs its index and word digits into hexadecimal. -}
 decodeWordDigits : List (List Int) -> Result DecodeError String
 decodeWordDigits wordDigits =
     let
@@ -192,20 +199,22 @@ decodeWordDigits wordDigits =
         |> andThen
             (\( layoutIndex, _ ) ->
                 Bits.write { width = 4, value = layoutIndex } Bits.empty
-                    |> andThen
-                        (\bits ->
-                            packWords
-                                { wordIndex = 0
-                                , wordDigits = wordDigits
-                                , remainingWidths = middleWidths layout
-                                , bits = bits
-                                }
-                        )
-                    |> Result.map Bits.toHex
                     |> Result.mapError InvalidPhrase
             )
+        |> andThen
+            (\bits ->
+                packWords
+                    { wordIndex = 0
+                    , wordDigits = wordDigits
+                    , remainingWidths = middleWidths layout
+                    , bits = bits
+                    }
+                    |> Result.mapError InvalidPhrase
+            )
+        |> Result.map Bits.toHex
 
 
+{-| Returns the number of tokens in a short, medium, or long word. -}
 shapeLength : WordShape -> Int
 shapeLength shape =
     case shape of
@@ -219,6 +228,7 @@ shapeLength shape =
             4
 
 
+{-| Enumerates layouts of up to four short, medium, or long words totaling ten tokens. -}
 shapeLayouts : Array (List WordShape)
 shapeLayouts =
     let
@@ -235,11 +245,13 @@ shapeLayouts =
     Array.fromList (enumerate 10 4)
 
 
+{-| Lists the token counts for each word in each indexed shape layout. -}
 layouts : Array (List Int)
 layouts =
     Array.map (List.map shapeLength) shapeLayouts
 
 
+{-| Assigns middle-token bit widths by phrase length and whether a middle has already appeared. -}
 planWords : PhraseLength -> MiddlePosition -> List WordShape -> List WordPlan
 planWords phraseLength middlePosition shapes =
     let
@@ -269,6 +281,7 @@ planWords phraseLength middlePosition shapes =
                 :: planWords phraseLength LaterMiddle rest
 
 
+{-| Selects the ordered middle-digit widths for a three-word layout or a four-word layout. -}
 middleWidths : List Int -> List Int
 middleWidths layout =
     if List.length layout == 3 then
@@ -278,6 +291,7 @@ middleWidths layout =
         [ 4, 4 ]
 
 
+{-| Renders each planned word from the bit buffer and joins them once exactly 64 bits are consumed. -}
 renderWords : Tables -> PhraseRenderState -> Result String String
 renderWords tables { layout, remainingBits, wordsReversed } =
     case layout of
@@ -297,25 +311,26 @@ renderWords tables { layout, remainingBits, wordsReversed } =
                     (\read ->
                         ModelLoader.beginning read.value tables
                             |> fromMaybe ("missing beginning for digit " ++ String.fromInt read.value)
-                            |> andThen
+                            |> Result.map
                                 (\beginning ->
-                                    renderSuffix
-                                        { plan = suffixPlan wordPlan beginning
-                                        , prefix = ""
-                                        , remainingBits = read.remainingBits
-                                        }
+                                    { plan = suffixPlan wordPlan beginning
+                                    , prefix = ""
+                                    , remainingBits = read.remainingBits
+                                    }
                                 )
-                            |> andThen
-                                (\rendered ->
-                                    renderWords tables
-                                        { layout = rest
-                                        , remainingBits = rendered.remainingBits
-                                        , wordsReversed = rendered.word :: wordsReversed
-                                        }
-                                )
+                    )
+                |> andThen renderSuffix
+                |> andThen
+                    (\rendered ->
+                        renderWords tables
+                            { layout = rest
+                            , remainingBits = rendered.remainingBits
+                            , wordsReversed = rendered.word :: wordsReversed
+                            }
                     )
 
 
+{-| Chooses whether a beginning is followed by an ending, one middle, or two middles. -}
 suffixPlan : WordPlan -> ModelLoader.Beginning -> SuffixPlan
 suffixPlan word beginning =
     case word of
@@ -328,6 +343,7 @@ suffixPlan word beginning =
         LongWord first second ->
             FirstOfTwo beginning first second
 
+{-| Advances the suffix plan through middle tokens to an ending, carrying the prefix and remaining bits. -}
 renderSuffix : SuffixRenderState -> Result String RenderedWord
 renderSuffix state =
     case state.plan of
@@ -356,6 +372,7 @@ renderSuffix state =
             renderEnding (ModelLoader.lastText last) (\digit -> ModelLoader.lastEnding digit last) state
 
 
+{-| Reads a middle digit, appends the current token, and continues with the selected suffix plan. -}
 renderMiddle : MiddleWidth -> String -> (Int -> Maybe SuffixPlan) -> SuffixRenderState -> Result String RenderedWord
 renderMiddle width token choose state =
     Bits.read (widthBits width) state.remainingBits
@@ -363,18 +380,19 @@ renderMiddle width token choose state =
             (\read ->
                 choose read.value
                     |> fromMaybe ("invalid middle digit: " ++ String.fromInt read.value)
-                    |> andThen
+                    |> Result.map
                         (\plan ->
-                            renderSuffix
-                                { state
-                                    | plan = plan
-                                    , prefix = state.prefix ++ token
-                                    , remainingBits = read.remainingBits
-                                }
+                            { state
+                                | plan = plan
+                                , prefix = state.prefix ++ token
+                                , remainingBits = read.remainingBits
+                            }
                         )
             )
+        |> andThen renderSuffix
 
 
+{-| Converts a middle-token width to its bit count. -}
 widthBits : MiddleWidth -> Int
 widthBits width =
     case width of
@@ -388,6 +406,7 @@ widthBits width =
             6
 
 
+{-| Reads a five-bit ending digit and completes the word, or reports an invalid digit. -}
 renderEnding : String -> (Int -> Maybe String) -> SuffixRenderState -> Result String RenderedWord
 renderEnding token choose state =
     Bits.read 5 state.remainingBits
@@ -404,6 +423,7 @@ renderEnding token choose state =
             )
 
 
+{-| Matches a beginning and parses the rest of a word into its token digits. -}
 parseWord : ModelLoader.DecodingTables -> String -> Maybe (List Int)
 parseWord tables word =
     matchToken tables.tokens tables.beginnings word
@@ -418,6 +438,7 @@ parseWord tables word =
             )
 
 
+{-| Matches context-dependent middles and a final ending, allowing at most two middles. -}
 parseSuffix : ModelLoader.DecodingTables -> SuffixParseState -> Maybe (List Int)
 parseSuffix tables { previousToken, remainingText, middlesRemaining, digitsReversed } =
     Dict.get previousToken tables.contextRows
@@ -450,6 +471,7 @@ parseSuffix tables { previousToken, remainingText, middlesRemaining, digitsRever
             )
 
 
+{-| Finds the first row token that prefixes the remaining text and returns its digit and remainder. -}
 matchToken : Array String -> Array Int -> String -> Maybe TokenMatch
 matchToken tokens row remaining =
     let
@@ -480,6 +502,7 @@ matchToken tokens row remaining =
     findPrefix 0
 
 
+{-| Packs word digits least-significant bit first, rejecting invalid widths, values, or total bit counts. -}
 packWords : PhrasePackingState -> Result String Bits.Buffer
 packWords { wordIndex, wordDigits, remainingWidths, bits } =
     case wordDigits of

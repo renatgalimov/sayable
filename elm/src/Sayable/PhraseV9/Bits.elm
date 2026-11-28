@@ -20,11 +20,13 @@ type alias BitField =
     }
 
 
+{-| An all-zero 64-bit buffer with its offset at zero. -}
 empty : Buffer
 empty =
     { octets = Array.repeat 8 0, offset = 0 }
 
 
+{-| Parse 16 lowercase hex digits into a buffer at offset zero, or return an error. -}
 fromHex : String -> Result String Buffer
 fromHex hexadecimal =
     let
@@ -60,11 +62,13 @@ fromHex hexadecimal =
             |> Result.map (\digits -> { octets = Array.fromList (octets digits), offset = 0 })
 
 
+{-| Return whether the offset has reached the 64-bit capacity. -}
 isFull : Buffer -> Bool
 isFull buffer =
     buffer.offset == 64
 
 
+{-| Reject invalid buffers, widths outside 0..53, or operations exceeding the 64-bit capacity. -}
 validate : String -> Int -> Buffer -> Result String ()
 validate operation width buffer =
     let
@@ -91,6 +95,7 @@ validate operation width buffer =
         Ok ()
 
 
+{-| Read up to 53 bits least-significant bit first and advance the offset by width, or return an error. -}
 read : Int -> Buffer -> Result String ReadBits
 read width buffer =
     validate "read" width buffer
@@ -110,6 +115,7 @@ read width buffer =
             )
 
 
+{-| Write up to 53 bits least-significant bit first and advance the offset by width, or reject invalid input. -}
 write : BitField -> Buffer -> Result String Buffer
 write { width, value } buffer =
     validate "write" width buffer
@@ -138,6 +144,7 @@ write { width, value } buffer =
             )
 
 
+{-| Render octets as lowercase hex, most-significant octet first, regardless of offset. -}
 toHex : Buffer -> String
 toHex buffer =
     let

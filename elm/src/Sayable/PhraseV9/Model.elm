@@ -49,12 +49,14 @@ type alias ModelSections =
     }
 
 
+{-| Decode and validate model bytes, returning an error for malformed or invalid input. -}
 load : Bytes -> Result ModelError Tables
 load bytes =
     Decode.decode (modelDecoder (Bytes.width bytes)) bytes
         |> Maybe.withDefault (Err "Unable to decode model bytes")
 
 
+{-| Decode the requested number of unsigned bytes into an array. -}
 readArray : Int -> Decoder (Array Int)
 readArray count =
     Decode.loop ( count, [] )
@@ -67,6 +69,7 @@ readArray count =
         )
 
 
+{-| Decode the model header and then validate and decode its body. -}
 modelDecoder : Int -> Decoder (Result ModelError Tables)
 modelDecoder width =
     Decode.map3 ModelHeader
@@ -76,6 +79,7 @@ modelDecoder width =
         |> Decode.andThen (decodeModelBody width)
 
 
+{-| Reject an invalid header or length, or decode the model sections. -}
 decodeModelBody : Int -> ModelHeader -> Decoder (Result ModelError Tables)
 decodeModelBody width header =
     if header.magic /= "\u{0009}phrase-v9" then
@@ -103,6 +107,7 @@ decodeModelBody width header =
             |> Decode.andThen decodeModelRows
 
 
+{-| Decode the remaining rows and build the validated model. -}
 decodeModelRows : ModelPrefix -> Decoder (Result ModelError Tables)
 decodeModelRows prefix =
     Decode.map2
@@ -111,11 +116,13 @@ decodeModelRows prefix =
         (readArray 24576)
 
 
+{-| Return an integer array element, defaulting to zero when the index is absent. -}
 get : Int -> Array Int -> Int
 get index values =
     Array.get index values |> Maybe.withDefault 0
 
 
+{-| Convert a numeric code to a two-letter spelling, or a three-letter spelling for other sizes. -}
 spelling : Int -> Int -> String
 spelling size code =
     if size == 2 then
@@ -125,6 +132,7 @@ spelling size code =
         String.fromList [ Char.fromCode (97 + code // 676), Char.fromCode (97 + modBy 26 (code // 26)), Char.fromCode (97 + modBy 26 code) ]
 
 
+{-| Validate token pools, references, and prefix-free rows, then build decoding and rendering tables. -}
 build : ModelSections -> Result ModelError Tables
 build { prefix, middleHighBits, endingBytes } =
     let
@@ -231,6 +239,7 @@ build { prefix, middleHighBits, endingBytes } =
                                     )
 
 
+{-| Check that each integer is greater than the previous one. -}
 strictlyIncreasing : List Int -> Bool
 strictlyIncreasing values =
     case values of
@@ -241,6 +250,7 @@ strictlyIncreasing values =
             True
 
 
+{-| Check that the referenced, present token strings are pairwise prefix-free. -}
 prefixFree : Array String -> List Int -> Bool
 prefixFree tokens ids =
     let
@@ -291,6 +301,7 @@ type alias Source =
     }
 
 
+{-| Build the finite rendering graph, returning an error for missing or invalid entries and rows. -}
 compileRender : Source -> Result String Graph
 compileRender source =
     let
@@ -328,16 +339,14 @@ compileRender source =
     else
         traverse leaf (List.range 512 1023)
             |> Result.map Array.fromList
-            |> andThen
-                (\leaves ->
-                    traverse (next leaves) (List.range 512 1023)
-                        |> Result.map Array.fromList
-                )
+            |> andThen (\leaves -> traverse (next leaves) (List.range 512 1023))
+            |> Result.map Array.fromList
             |> andThen
                 (\nexts -> traverse (first nexts) (Array.toList source.beginnings))
             |> Result.map (Graph << Array.fromList)
 
 
+{-| Return a context row as a list, or an error if it is missing or has the wrong length. -}
 renderRow : Int -> Int -> Array (Array a) -> Result String (List a)
 renderRow expected index rows =
     Array.get index rows
@@ -352,17 +361,20 @@ renderRow expected index rows =
             )
 
 
+{-| Apply a result-producing function to each item, returning an error if any application fails. -}
 traverse : (a -> Result x b) -> List a -> Result x (List b)
 traverse f =
     List.foldr (\item acc -> Result.map2 (::) (f item) acc) (Ok [])
 
 
 
+{-| Expose the decoding tables from a validated model. -}
 decoding : Tables -> DecodingTables
 decoding (Tables tables) =
     tables.decode
 
 
+{-| Select a beginning by index, or return Nothing if the index is out of range. -}
 beginning : Int -> Tables -> Maybe Beginning
 beginning index (Tables tables) =
     case tables.render of
@@ -370,41 +382,49 @@ beginning index (Tables tables) =
             Array.get index values |> Maybe.map Beginning
 
 
+{-| Return the text of a beginning token. -}
 beginningText : Beginning -> String
 beginningText (Beginning first) =
     first.leaf.text
 
 
+{-| Return the text of a first middle token. -}
 middleText : Middle -> String
 middleText (Middle next) =
     next.leaf.text
 
 
+{-| Return the text of a second middle token. -}
 lastText : Last -> String
 lastText (Last leaf) =
     leaf.text
 
 
+{-| Select an ending after a beginning, or return Nothing if the index is out of range. -}
 beginningEnding : Int -> Beginning -> Maybe String
 beginningEnding index (Beginning first) =
     Array.get index first.leaf.endings
 
 
+{-| Select an ending after a first middle, or return Nothing if the index is out of range. -}
 middleEnding : Int -> Middle -> Maybe String
 middleEnding index (Middle next) =
     Array.get index next.leaf.endings
 
 
+{-| Select an ending after a second middle, or return Nothing if the index is out of range. -}
 lastEnding : Int -> Last -> Maybe String
 lastEnding index (Last leaf) =
     Array.get index leaf.endings
 
 
+{-| Select a first middle after a beginning, or return Nothing if the index is out of range. -}
 firstMiddle : Int -> Beginning -> Maybe Middle
 firstMiddle index (Beginning first) =
     Array.get index first.middles |> Maybe.map Middle
 
 
+{-| Select a second middle after a first middle, or return Nothing if the index is out of range. -}
 secondMiddle : Int -> Middle -> Maybe Last
 secondMiddle index (Middle next) =
     Array.get index next.middles |> Maybe.map Last
