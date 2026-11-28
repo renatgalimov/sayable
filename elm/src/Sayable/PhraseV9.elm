@@ -17,7 +17,7 @@ type alias ModelError =
 
 type EncodeError
     = InvalidHex String
-    | RenderError
+    | RenderError String
 
 
 type DecodeError
@@ -37,17 +37,18 @@ encode : Model -> String -> Result EncodeError String
 encode (Model tables) hexadecimal =
     Bits.fromHex hexadecimal
         |> Result.mapError InvalidHex
-        |> Result.andThen (\bits -> renderBits tables bits |> Result.fromMaybe RenderError)
+        |> Result.andThen (\bits -> renderBits tables bits |> Result.mapError RenderError)
 
 
-renderBits : Tables -> Bits.Buffer -> Maybe String
+renderBits : Tables -> Bits.Buffer -> Result String String
 renderBits tables bits =
-    let
-        ( layoutIndex, phraseBits ) =
-            Bits.read 4 bits
-    in
-    Array.get layoutIndex layouts
-        |> Maybe.andThen (\layout -> renderWords tables layout (middleWidths layout) phraseBits [])
+    Bits.read 4 bits
+        |> Result.andThen
+            (\( layoutIndex, phraseBits ) ->
+                Array.get layoutIndex layouts
+                    |> Result.fromMaybe ("invalid layout index: " ++ String.fromInt layoutIndex)
+                    |> Result.andThen (\layout -> renderWords tables layout (middleWidths layout) phraseBits [])
+            )
 
 
 decode : Model -> String -> Result DecodeError String
@@ -99,12 +100,13 @@ decodeWordDigits wordDigits =
         |> Array.toIndexedList
         |> List.filter (\( _, lengths ) -> lengths == layout)
         |> List.head
-        |> Result.fromMaybe (InvalidPhrase "invalid word layout")
+        |> Result.fromMaybe (InvalidPhrase ("invalid word layout: " ++ String.join "," (List.map String.fromInt layout)))
         |> Result.andThen
             (\( layoutIndex, _ ) ->
-                packWords wordDigits (middleWidths layout) (Bits.write 4 layoutIndex Bits.empty)
-                    |> Maybe.map Bits.toHex
-                    |> Result.fromMaybe (InvalidPhrase "word digits out of range")
+                Bits.write 4 layoutIndex Bits.empty
+                    |> Result.andThen (packWords 0 wordDigits (middleWidths layout))
+                    |> Result.map Bits.toHex
+                    |> Result.mapError InvalidPhrase
             )
 
 
@@ -133,53 +135,64 @@ middleWidths layout =
         [ 4, 4 ]
 
 
-renderWords : Tables -> List Int -> List Int -> Bits.Buffer -> List String -> Maybe String
+renderWords : Tables -> List Int -> List Int -> Bits.Buffer -> List String -> Result String String
 renderWords tables layout widths bits words =
     case layout of
         [] ->
-            if List.isEmpty widths && Bits.isFull bits then
-                Just (String.join " " (List.reverse words))
+            if not (List.isEmpty widths) then
+                Err ("unused middle widths: " ++ String.fromInt (List.length widths))
+
+            else if bits.offset < 64 then
+                Err ("incomplete bits: " ++ String.fromInt bits.offset ++ " of 64")
+
+            else if bits.offset > 64 then
+                Err ("excess bits: " ++ String.fromInt bits.offset ++ " of 64")
 
             else
-                Nothing
+                Ok (String.join " " (List.reverse words))
 
         length :: rest ->
-            let
-                ( digit, remaining ) =
-                    Bits.read 8 bits
-            in
-            Array.get digit tables.beginnings
-                |> Maybe.andThen (\token -> renderSuffix tables token (length - 2) widths remaining "")
-                |> Maybe.andThen (\( word, nextWidths, nextBits ) -> renderWords tables rest nextWidths nextBits (word :: words))
+            Bits.read 8 bits
+                |> Result.andThen
+                    (\( digit, remaining ) ->
+                        Array.get digit tables.beginnings
+                            |> Result.fromMaybe ("missing beginning for digit " ++ String.fromInt digit)
+                            |> Result.andThen (\token -> renderSuffix tables token (length - 2) widths remaining "")
+                            |> Result.andThen (\( word, nextWidths, nextBits ) -> renderWords tables rest nextWidths nextBits (word :: words))
+                    )
 
 
-renderSuffix : Tables -> Int -> Int -> List Int -> Bits.Buffer -> String -> Maybe ( String, List Int, Bits.Buffer )
+renderSuffix : Tables -> Int -> Int -> List Int -> Bits.Buffer -> String -> Result String ( String, List Int, Bits.Buffer )
 renderSuffix tables previous middles widths bits prefix =
-    Maybe.map2 Tuple.pair (Array.get previous tables.tokens) (Dict.get previous tables.contextRows)
-        |> Maybe.andThen
+    Result.map2 Tuple.pair
+        (Array.get previous tables.tokens |> Result.fromMaybe ("missing token " ++ String.fromInt previous))
+        (Dict.get previous tables.contextRows |> Result.fromMaybe ("missing context for token " ++ String.fromInt previous))
+        |> Result.andThen
             (\( text, context ) ->
                 case ( middles, widths ) of
                     ( 0, _ ) ->
-                        let
-                            ( digit, remaining ) =
-                                Bits.read 5 bits
-                        in
-                        Array.get context tables.endingRows
-                            |> Maybe.andThen (Array.get digit)
-                            |> Maybe.andThen (\token -> Array.get token tables.tokens)
-                            |> Maybe.map (\ending -> ( prefix ++ text ++ ending, widths, remaining ))
+                        Bits.read 5 bits
+                            |> Result.andThen
+                                (\( digit, remaining ) ->
+                                    Array.get context tables.endingRows
+                                        |> Result.fromMaybe ("missing ending row " ++ String.fromInt context)
+                                        |> Result.andThen (\row -> Array.get digit row |> Result.fromMaybe ("missing ending digit " ++ String.fromInt digit ++ " in row " ++ String.fromInt context))
+                                        |> Result.andThen (\token -> Array.get token tables.tokens |> Result.fromMaybe ("missing ending token " ++ String.fromInt token))
+                                        |> Result.map (\ending -> ( prefix ++ text ++ ending, widths, remaining ))
+                                )
 
                     ( _, width :: rest ) ->
-                        let
-                            ( digit, remaining ) =
-                                Bits.read width bits
-                        in
-                        Array.get context tables.middleRows
-                            |> Maybe.andThen (Array.get digit)
-                            |> Maybe.andThen (\token -> renderSuffix tables token (middles - 1) rest remaining (prefix ++ text))
+                        Bits.read width bits
+                            |> Result.andThen
+                                (\( digit, remaining ) ->
+                                    Array.get context tables.middleRows
+                                        |> Result.fromMaybe ("missing middle row " ++ String.fromInt context)
+                                        |> Result.andThen (\row -> Array.get digit row |> Result.fromMaybe ("missing middle digit " ++ String.fromInt digit ++ " in row " ++ String.fromInt context))
+                                        |> Result.andThen (\token -> renderSuffix tables token (middles - 1) rest remaining (prefix ++ text))
+                                )
 
                     ( _, [] ) ->
-                        Nothing
+                        Err ("missing middle width after token " ++ String.fromInt previous)
             )
 
 
@@ -237,15 +250,21 @@ matchToken tokens row remaining =
     findPrefix 0
 
 
-packWords : List (List Int) -> List Int -> Bits.Buffer -> Maybe Bits.Buffer
-packWords words widths bits =
+packWords : Int -> List (List Int) -> List Int -> Bits.Buffer -> Result String Bits.Buffer
+packWords wordIndex words widths bits =
     case words of
         [] ->
-            if List.isEmpty widths && Bits.isFull bits then
-                Just bits
+            if not (List.isEmpty widths) then
+                Err ("unused middle widths: " ++ String.fromInt (List.length widths))
+
+            else if bits.offset < 64 then
+                Err ("incomplete bits: " ++ String.fromInt bits.offset ++ " of 64")
+
+            else if bits.offset > 64 then
+                Err ("excess bits: " ++ String.fromInt bits.offset ++ " of 64")
 
             else
-                Nothing
+                Ok bits
 
         digits :: rest ->
             let
@@ -255,12 +274,21 @@ packWords words widths bits =
                 wordWidths =
                     8 :: (List.take middleCount widths ++ [ 5 ])
 
-                next =
+                invalid =
                     List.map2 Tuple.pair wordWidths digits
-                        |> List.foldl (\( width, digit ) buffer -> Bits.write width digit buffer) bits
+                        |> List.indexedMap Tuple.pair
+                        |> List.filter (\( _, ( width, digit ) ) -> digit < 0 || digit >= 2 ^ width)
+                        |> List.head
             in
-            if List.length wordWidths /= List.length digits || List.any identity (List.map2 (\width digit -> digit >= 2 ^ width) wordWidths digits) then
-                Nothing
+            if List.length wordWidths /= List.length digits then
+                Err ("word " ++ String.fromInt wordIndex ++ ": missing middle widths")
 
             else
-                packWords rest (List.drop middleCount widths) next
+                case invalid of
+                    Just ( digitIndex, ( width, digit ) ) ->
+                        Err ("word " ++ String.fromInt wordIndex ++ " digit " ++ String.fromInt digitIndex ++ ": value " ++ String.fromInt digit ++ " does not fit in " ++ String.fromInt width ++ " bits")
+
+                    Nothing ->
+                        List.map2 Tuple.pair wordWidths digits
+                            |> List.foldl (\( width, digit ) buffer -> Result.andThen (Bits.write width digit) buffer) (Ok bits)
+                            |> Result.andThen (packWords (wordIndex + 1) rest (List.drop middleCount widths))

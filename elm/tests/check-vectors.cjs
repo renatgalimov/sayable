@@ -44,7 +44,7 @@ const crossValues = Array.from({ length: 256 }, (_, i) => (BigInt(i) * 0x9e3779b
 const crossPhrases = python('encode', crossValues);
 const crossVectors = crossValues.map((value_hex, i) => ({ value_hex, phrase: crossPhrases[i] }));
 const app = Elm.CheckVectors.init({ flags: { model, vectors: fixtures.vectors, invalid: fixtures.invalid.map(({ case: caseName, phrase }) => ({ caseName, phrase })), invalidHex, crossVectors } });
-const reasons = ['too long: 28', 'too many words: 10', 'invalid word: ???', 'invalid word: ???', 'too few words: 2', 'invalid word layout', 'word digits out of range'];
+const reasons = ['too long: 28', 'too many words: 10', 'invalid word: ???', 'invalid word: ???', 'too few words: 2', 'invalid word layout: 2,2,2', 'word 3 digit 2: value 16 does not fit in 4 bits', 'word 1 digit 2: value 32 does not fit in 5 bits', 'word 2 digit 1: value 32 does not fit in 5 bits', 'word 2 digit 2: value 32 does not fit in 5 bits'];
 const timeout = setTimeout(() => { throw new Error('Elm did not return vector results'); }, 5000);
 app.ports.vectorResults.subscribe(results => {
     clearTimeout(timeout);

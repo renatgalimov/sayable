@@ -4,6 +4,7 @@ import Bytes.Encode as Bytes
 import Dict
 import Json.Encode as Encode
 import Platform
+import Sayable.PhraseV9 as PhraseV9
 import Sayable.PhraseV9.Model as Model
 
 port results : Encode.Value -> Cmd msg
@@ -19,8 +20,8 @@ main =
 check : List Int -> Encode.Value
 check values =
     case Model.load (Bytes.encode (Bytes.sequence (List.map Bytes.unsignedInt8 values))) of
-        Err _ ->
-            Encode.null
+        Err reason ->
+            Encode.string (publicReason reason)
 
         Ok tables ->
             Encode.object
@@ -30,3 +31,8 @@ check values =
                 , ( "end32", Encode.array (Encode.array Encode.int) tables.endingRows )
                 , ( "contexts", Encode.list Encode.int (Dict.toList tables.contextRows |> List.sortBy Tuple.second |> List.map Tuple.first) )
                 ]
+
+
+publicReason : PhraseV9.ModelError -> String
+publicReason reason =
+    reason

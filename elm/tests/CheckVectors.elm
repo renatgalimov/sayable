@@ -36,7 +36,7 @@ checkVectors flags =
         Ok model ->
             Encode.object
                 [ ( "vectors", Encode.list (checkVector model) flags.vectors )
-                , ( "reasons", Encode.list (decodeReason model) [ String.repeat 28 "a", String.join " " (List.repeat 10 "a"), "??? maan maan", "maan ??? maan", "maan maan", "maan maan maan", "maan maan maan matazion" ] )
+                , ( "reasons", Encode.list (decodeReason model) [ String.repeat 28 "a", String.join " " (List.repeat 10 "a"), "??? maan maan", "maan ??? maan", "maan maan", "maan maan maan", "maan maan maan matazion", "maan matakwara matarege", "maan matarege maitepai", "maan matarege matakwara" ] )
                 , ( "crossValues", Encode.list (checkVector model) flags.crossVectors )
                 , ( "invalidHex", flags.invalidHex |> List.filter (\value -> Result.toMaybe (PhraseV9.encode model value) == Nothing) |> Encode.list Encode.string )
                 , ( "encodeReasons", Encode.list Encode.bool

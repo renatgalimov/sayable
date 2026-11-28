@@ -52,36 +52,77 @@ isFull buffer =
     buffer.offset == 64
 
 
-read : Int -> Buffer -> ( Int, Buffer )
+validate : String -> Int -> Buffer -> Result String ()
+validate operation width buffer =
+    let
+        details =
+            operation ++ " at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: "
+    in
+    if Array.length buffer.octets /= 8 then
+        Err (details ++ "expected 8 octets, got " ++ String.fromInt (Array.length buffer.octets))
+
+    else if Array.toList buffer.octets |> List.any (\byte -> byte < 0 || byte > 255) then
+        Err (details ++ "invalid octet (expected 0..255)")
+
+    else if buffer.offset < 0 || buffer.offset > 64 then
+        Err (details ++ "invalid offset")
+
+    -- A wider digit cannot be represented exactly by Elm's JavaScript runtime.
+    else if width < 0 || width > 53 then
+        Err (details ++ "invalid width (expected 0..53)")
+
+    else if width > 64 - buffer.offset then
+        Err (details ++ "exceeds capacity")
+
+    else
+        Ok ()
+
+
+read : Int -> Buffer -> Result String ( Int, Buffer )
 read width buffer =
-    let
-        bit index =
-            let
-                position = buffer.offset + index
-                byte = Array.get (position // 8) buffer.octets |> Maybe.withDefault 0
-            in
-            modBy 2 (byte // (2 ^ modBy 8 position)) * (2 ^ index)
-    in
-    ( List.range 0 (width - 1) |> List.map bit |> List.sum
-    , { buffer | offset = buffer.offset + width }
-    )
+    validate "read" width buffer
+        |> Result.map
+            (\_ ->
+                let
+                    bit index =
+                        let
+                            position = buffer.offset + index
+                            byte = Array.get (position // 8) buffer.octets |> Maybe.withDefault 0
+                        in
+                        modBy 2 (byte // (2 ^ modBy 8 position)) * (2 ^ index)
+                in
+                ( List.range 0 (width - 1) |> List.map bit |> List.sum
+                , { buffer | offset = buffer.offset + width }
+                )
+            )
 
 
-write : Int -> Int -> Buffer -> Buffer
+write : Int -> Int -> Buffer -> Result String Buffer
 write width digit buffer =
-    let
-        put index octets =
-            let
-                position = buffer.offset + index
-                byteIndex = position // 8
-                byte = Array.get byteIndex octets |> Maybe.withDefault 0
-                bit = modBy 2 (digit // (2 ^ index))
-            in
-            Array.set byteIndex (byte + bit * (2 ^ modBy 8 position)) octets
-    in
-    { octets = List.foldl put buffer.octets (List.range 0 (width - 1))
-    , offset = buffer.offset + width
-    }
+    validate "write" width buffer
+        |> Result.andThen
+            (\_ ->
+                if digit < 0 || digit >= 2 ^ width then
+                    Err ("write at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: invalid value " ++ String.fromInt digit)
+
+                else
+                    let
+                        put index octets =
+                            let
+                                position = buffer.offset + index
+                                byteIndex = position // 8
+                                byte = Array.get byteIndex octets |> Maybe.withDefault 0
+                                place = 2 ^ modBy 8 position
+                                old = modBy 2 (byte // place)
+                                bit = modBy 2 (digit // (2 ^ index))
+                            in
+                            Array.set byteIndex (byte + (bit - old) * place) octets
+                    in
+                    Ok
+                        { octets = List.foldl put buffer.octets (List.range 0 (width - 1))
+                        , offset = buffer.offset + width
+                        }
+            )
 
 
 toHex : Buffer -> String
