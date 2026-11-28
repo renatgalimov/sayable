@@ -1,0 +1,243 @@
+module Sayable.PhraseV9 exposing (DecodeError(..), EncodeError(..), Model, ModelError, decode, encode, loadModel)
+
+import Array exposing (Array)
+import Dict exposing (Dict)
+import Bytes exposing (Bytes)
+import Sayable.PhraseV9.Bits as Bits
+import Sayable.PhraseV9.Model as ModelLoader
+
+
+type Model
+    = Model Tables
+
+
+type alias ModelError =
+    ModelLoader.ModelError
+
+
+type EncodeError
+    = InvalidHex
+
+
+type DecodeError
+    = InvalidPhrase
+
+
+type alias Tables =
+    ModelLoader.Tables
+
+
+loadModel : Bytes -> Result ModelError Model
+loadModel bytes =
+    ModelLoader.load bytes |> Result.map Model
+
+
+encode : Model -> String -> Result EncodeError String
+encode (Model tables) hexadecimal =
+    if String.length hexadecimal /= 16 then
+        Err InvalidHex
+
+    else
+        Bits.fromHex hexadecimal
+            |> Maybe.andThen
+                (\bits ->
+                    let
+                        ( layoutIndex, phraseBits ) =
+                            Bits.read 4 bits
+                    in
+                    Array.get layoutIndex layouts
+                        |> Maybe.andThen
+                            (\layout -> renderWords tables layout (middleWidths layout) phraseBits [])
+                )
+            |> Result.fromMaybe InvalidHex
+
+
+decode : Model -> String -> Result DecodeError String
+decode (Model tables) phrase =
+    if String.length phrase > 27 then
+        Err InvalidPhrase
+
+    else
+        let
+            words =
+                String.split " " phrase
+        in
+        if List.length words /= 3 && List.length words /= 4 then
+            Err InvalidPhrase
+
+        else
+            List.foldr (\word parsed -> Maybe.map2 (::) (parseWord tables word) parsed) (Just []) words
+                |> Maybe.andThen
+                    (\wordDigits ->
+                        let
+                            layout =
+                                List.map List.length wordDigits
+                        in
+                        layouts
+                            |> Array.toIndexedList
+                            |> List.filter (\( _, lengths ) -> lengths == layout)
+                            |> List.head
+                            |> Maybe.andThen
+                                (\( layoutIndex, _ ) ->
+                                    packWords wordDigits (middleWidths layout) (Bits.write 4 layoutIndex Bits.empty)
+                                        |> Maybe.map Bits.toHex
+                                )
+                    )
+                |> Result.fromMaybe InvalidPhrase
+
+
+layouts : Array (List Int)
+layouts =
+    let
+        enumerate remaining slots =
+            if remaining == 0 then
+                [ [] ]
+
+            else if remaining < 0 || slots == 0 then
+                []
+
+            else
+                List.concatMap (\length -> List.map ((::) length) (enumerate (remaining - length) (slots - 1))) [ 2, 3, 4 ]
+    in
+    Array.fromList (enumerate 10 4)
+
+
+middleWidths : List Int -> List Int
+middleWidths layout =
+    if List.length layout == 3 then
+        [ 6, 5, 5, 5 ]
+
+    else
+        [ 4, 4 ]
+
+
+renderWords : Tables -> List Int -> List Int -> Bits.Buffer -> List String -> Maybe String
+renderWords tables layout widths bits words =
+    case layout of
+        [] ->
+            if List.isEmpty widths && Bits.isFull bits then
+                Just (String.join " " (List.reverse words))
+
+            else
+                Nothing
+
+        length :: rest ->
+            let
+                ( digit, remaining ) =
+                    Bits.read 8 bits
+            in
+            Array.get digit tables.beginnings
+                |> Maybe.andThen (\token -> renderSuffix tables token (length - 2) widths remaining "")
+                |> Maybe.andThen (\( word, nextWidths, nextBits ) -> renderWords tables rest nextWidths nextBits (word :: words))
+
+
+renderSuffix : Tables -> Int -> Int -> List Int -> Bits.Buffer -> String -> Maybe ( String, List Int, Bits.Buffer )
+renderSuffix tables previous middles widths bits prefix =
+    Maybe.map2 Tuple.pair (Array.get previous tables.tokens) (Dict.get previous tables.contextRows)
+        |> Maybe.andThen
+            (\( text, context ) ->
+                if middles == 0 then
+                    let
+                        ( digit, remaining ) =
+                            Bits.read 5 bits
+                    in
+                    Array.get context tables.endingRows
+                        |> Maybe.andThen (Array.get digit)
+                        |> Maybe.andThen (\token -> Array.get token tables.tokens)
+                        |> Maybe.map (\ending -> ( prefix ++ text ++ ending, widths, remaining ))
+
+                else
+                    case widths of
+                        [] ->
+                            Nothing
+
+                        width :: rest ->
+                            let
+                                ( digit, remaining ) =
+                                    Bits.read width bits
+                            in
+                            Array.get context tables.middleRows
+                                |> Maybe.andThen (Array.get digit)
+                                |> Maybe.andThen (\token -> renderSuffix tables token (middles - 1) rest remaining (prefix ++ text))
+            )
+
+
+parseWord : Tables -> String -> Maybe (List Int)
+parseWord tables word =
+    matchToken tables.tokens tables.beginnings word
+        |> Maybe.andThen (\( digit, token, rest ) -> parseSuffix tables token rest 2 [ digit ])
+
+
+parseSuffix : Tables -> Int -> String -> Int -> List Int -> Maybe (List Int)
+parseSuffix tables previous remaining middles digits =
+    Dict.get previous tables.contextRows
+        |> Maybe.andThen
+            (\context ->
+                case Array.get context tables.endingRows |> Maybe.andThen (\row -> matchToken tables.tokens row remaining) of
+                    Just ( digit, _, "" ) ->
+                        Just (List.reverse (digit :: digits))
+
+                    Just _ ->
+                        Nothing
+
+                    Nothing ->
+                        if middles == 0 then
+                            Nothing
+
+                        else
+                            Array.get context tables.middleRows
+                                |> Maybe.andThen (\row -> matchToken tables.tokens row remaining)
+                                |> Maybe.andThen (\( digit, token, rest ) -> parseSuffix tables token rest (middles - 1) (digit :: digits))
+            )
+
+
+matchToken : Array String -> Array Int -> String -> Maybe ( Int, Int, String )
+matchToken tokens row remaining =
+    let
+        findPrefix digit =
+            case Array.get digit row of
+                Nothing ->
+                    Nothing
+
+                Just token ->
+                    case Array.get token tokens of
+                        Nothing ->
+                            Nothing
+
+                        Just text ->
+                            if String.startsWith text remaining then
+                                Just ( digit, token, String.dropLeft (String.length text) remaining )
+
+                            else
+                                findPrefix (digit + 1)
+    in
+    findPrefix 0
+
+
+packWords : List (List Int) -> List Int -> Bits.Buffer -> Maybe Bits.Buffer
+packWords words widths bits =
+    case words of
+        [] ->
+            if List.isEmpty widths && Bits.isFull bits then
+                Just bits
+
+            else
+                Nothing
+
+        digits :: rest ->
+            let
+                middleCount =
+                    List.length digits - 2
+
+                wordWidths =
+                    8 :: (List.take middleCount widths ++ [ 5 ])
+
+                next =
+                    List.map2 Tuple.pair wordWidths digits
+                        |> List.foldl (\( width, digit ) buffer -> Bits.write width digit buffer) bits
+            in
+            if List.length wordWidths /= List.length digits || List.any identity (List.map2 (\width digit -> digit >= 2 ^ width) wordWidths digits) then
+                Nothing
+
+            else
+                packWords rest (List.drop middleCount widths) next

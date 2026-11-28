@@ -1,0 +1,28 @@
+{
+ "statistics": {
+  "ban_rounds": [
+   3859,
+   992,
+   421,
+   90,
+   30,
+   5,
+   1,
+   0,
+   47,
+   3,
+   0
+  ],
+  "banned_pairs": 6793,
+  "begin_attested": 256,
+  "blocklist_terms_checked": 5588,
+  "corpus_words": 250584,
+  "end32_attested_fraction": 0.6356201171875,
+  "middle_attested_fraction": 0.6160888671875,
+  "relaxed_contexts": 35,
+  "segmented_words": 140224,
+  "skipped_words": 110360,
+  "stale_bans_lifted": 3508,
+  "unreachable_middles": 35
+ }
+}

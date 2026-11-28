@@ -45,6 +45,27 @@ class ReleasedModelTests(unittest.TestCase):
                 remaining //= phrase.END_SIZE
         self.assertGreaterEqual(len(middle_choices), 2000)
 
+    def test_phrase_v9__when_loaded__should_use_short_tokens_and_match_vectors(self):
+        model_bytes = (ROOT / 'models' / 'phrase-v9.json').read_bytes()
+        model = json.loads(model_bytes)
+        fixtures = json.loads((VECTORS.parent / 'phrase-v9.json').read_bytes())
+        token_lengths = [len(phrase.text_of(token)) for token in model['tokens']]
+        self.assertEqual((model['version'], fixtures['model_version'], len(model['begin']),
+                          set(token_lengths[:256]), set(token_lengths[256:512]), set(token_lengths[512:]),
+                          len(fixtures['vectors']), len(fixtures['invalid'])),
+                         ('phrase-v9', 'phrase-v9', 256, {2}, {2, 3}, {2}, 1043, 22))
+        self.assertEqual(hashlib.sha256(model_bytes).hexdigest(), fixtures['model_sha256'])
+        self.assertEqual(tuple(vector['value_hex'] for vector in fixtures['vectors']),
+                         tuple(vector['value_hex'] for vector in self.vectors['vectors']))
+        for vector in fixtures['vectors']:
+            with self.subTest(value=vector['value_hex']):
+                value = int(vector['value_hex'], 16)
+                self.assertEqual((phrase.encode(model, value), decode(model, vector['phrase'])),
+                                 (vector['phrase'], value))
+        for case in fixtures['invalid']:
+            with self.subTest(case=case['case']):
+                self.assertIsNone(decode(model, case['phrase']))
+
     def test_seeded_reference_roundtrips_and_distinct_phrases(self):
         rng = random.Random(0x51a7ab1e)
         values = [rng.getrandbits(64) for _ in range(20000)]

@@ -21,7 +21,7 @@ def decode(model, phrase_text):
     words = phrase_text.split(" ")
     if len(words) not in (3, 4):
         return None
-    value, offset, lengths = 0, phrase.layout_bits(), []
+    lengths, digits = [], []
 
     def take(rest, row):
         matches = [(digit, token) for digit, token in enumerate(row) if rest.startswith(text[token])]
@@ -34,27 +34,37 @@ def decode(model, phrase_text):
             return None
         digit, token = found
         rest, middles = word[len(text[token]):], 0
-        value, offset = value | digit << offset, offset + phrase.BEGIN_SIZE.bit_length() - 1
+        digits.append(("begin", digit))
         while True:
             found = take(rest, model["end32"][phrase.context(model, token)])
             if found:
                 digit, end = found
                 rest = rest[len(text[end]):]
-                value, offset = value | digit << offset, offset + phrase.END_SIZE.bit_length() - 1
+                digits.append(("end", digit))
                 break
             found = take(rest, model["middle"][phrase.context(model, token)]) if middles < phrase.MAX_WORD - 2 else None
             if not found:
                 return None
             digit, token = found
             rest, middles = rest[len(text[token]):], middles + 1
-            value, offset = value | digit << offset, offset + phrase.MIDDLE_SIZE.bit_length() - 1
+            digits.append(("middle", digit))
         if rest:
             return None
         lengths.append(middles + 2)
     layouts = phrase.layouts()
     if tuple(lengths) not in layouts:
         return None
-    return value | layouts.index(tuple(lengths))
+    value, offset = layouts.index(tuple(lengths)), phrase.layout_bits()
+    middle_widths = iter(phrase.middle_widths(model.get("version"), lengths))
+    for role, digit in digits:
+        width = next(middle_widths) if role == "middle" else (
+            len(model["begin"]).bit_length() - 1 if role == "begin" else 5
+        )
+        if digit >= 1 << width or offset + width > 64:
+            return None
+        value |= digit << offset
+        offset += width
+    return value if offset == 64 else None
 
 
 def synthetic_model():
@@ -278,6 +288,13 @@ class PhraseTests(unittest.TestCase):
             self.assertEqual(report.read_text(), "old report")
             self.assertEqual({p.name for p in root.iterdir()}, {"model", "report"})
 
+    def test_middle_widths__when_v9_selects_layout__should_fill_64_bits(self):
+        self.assertEqual((phrase.middle_widths('phrase-v9', (2, 4, 4)),
+                          phrase.middle_widths('phrase-v9', (2, 2, 2, 4))),
+                         ((6, 5, 5, 5), (4, 4)))
+        self.assertEqual({4 + 13 * len(layout) + sum(phrase.middle_widths('phrase-v9', layout))
+                          for layout in phrase.layouts()}, {64})
+
     def test_layouts_have_exactly_64_bits(self):
         layouts = phrase.layouts()
         self.assertEqual(len(layouts), 16)
@@ -302,6 +319,13 @@ class PhraseTests(unittest.TestCase):
         model["end32"][phrase.context(model, 513)] = [256]
         self.assertEqual(phrase.violations(model, phrase.Terms([], ["adword", "badwordz"])), {(513, 256)})
         self.assertEqual(phrase.violations(model, phrase.Terms([], ["adwordx"])), set())
+
+    def test_validate__when_v9_contains_four_letter_token__should_reject_model(self):
+        model = synthetic_model()
+        model["version"] = "phrase-v9"
+        model["tokens"][0] = "^baba"
+        with self.assertRaisesRegex(AssertionError, "phrase-v9 tokens must contain 2–3 letters"):
+            phrase.validate(model, [], [], [])
 
     def test_validation_rejects_invalid_beginning(self):
         model = synthetic_model()

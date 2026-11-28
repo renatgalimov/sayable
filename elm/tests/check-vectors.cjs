@@ -1,0 +1,68 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { Elm } = require(path.resolve(process.argv[2]));
+const repository = path.join(__dirname, '..', '..');
+const crypto = require('node:crypto');
+const binary = fs.readFileSync(path.join(repository, 'models/phrase-v9.bin'));
+function verifyModel(bytes) {
+    assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), '05a8d0c582a708764143ecf8d2db35c91667067f80b61ea468acd0e62ba6fd9f');
+}
+verifyModel(binary);
+const swapped = Buffer.from(binary);
+[swapped[57140], swapped[57141]] = [swapped[57141], swapped[57140]];
+assert.notEqual(binary[57140], binary[57141]);
+assert.throws(() => verifyModel(swapped));
+const model = Array.from(binary);
+const fixtures = JSON.parse(fs.readFileSync(path.join(repository, 'tests/vectors/phrase-v9.json'), 'utf8'));
+assert.equal(fixtures.vectors.length, 1043);
+assert.equal(fixtures.invalid.length, 22);
+fixtures.vectors.push(
+    { value_hex: '8000000000000000', phrase: 'maan maan maan matareba' },
+    { value_hex: '74adc78af25c61c0', phrase: 'abona soara venya svillunya' },
+);
+fixtures.invalid.push(
+    { case: 'four_word_second_middle_prefix', phrase: 'maan maan maan matazion' },
+    { case: 'three_word_second_middle_prefix', phrase: 'maan matakwara matarege' },
+    { case: 'three_word_third_middle_prefix', phrase: 'maan matarege maitepai' },
+    { case: 'three_word_fourth_middle_prefix', phrase: 'maan matarege matakwara' },
+    { case: 'limit_27_invalid', phrase: 'a'.repeat(27) },
+    { case: 'limit_28_invalid', phrase: 'a'.repeat(28) },
+);
+const invalidHex = ['', '0', '000000000000000', '00000000000000000', 'FFFFFFFFFFFFFFFF', '000000000000000g', '0x00000000000000', ' 000000000000000', 'é000000000000000'];
+const { spawnSync } = require('node:child_process');
+function python(operation, values) {
+    const result = spawnSync('python', [path.join(__dirname, 'cross-check.py')], {
+        input: JSON.stringify({ operation, values }), encoding: 'utf8',
+    });
+    assert.equal(result.status, 0, result.stderr || String(result.error));
+    return JSON.parse(result.stdout);
+}
+const crossValues = Array.from({ length: 256 }, (_, i) => (BigInt(i) * 0x9e3779b97f4a7c15n & 0xffffffffffffffffn).toString(16).padStart(16, '0'));
+const crossPhrases = python('encode', crossValues);
+const crossVectors = crossValues.map((value_hex, i) => ({ value_hex, phrase: crossPhrases[i] }));
+const app = Elm.CheckVectors.init({ flags: { model, vectors: fixtures.vectors, invalid: fixtures.invalid.map(({ case: caseName, phrase }) => ({ caseName, phrase })), invalidHex, crossVectors } });
+const timeout = setTimeout(() => { throw new Error('Elm did not return vector results'); }, 5000);
+app.ports.vectorResults.subscribe(results => {
+    clearTimeout(timeout);
+    assert.equal(results.crossValues?.length, crossValues.length, 'Elm must return independently generated cross-check results');
+    assert.deepStrictEqual(results.crossValues.map(result => result.value_hex), crossValues, 'Elm must decode Python phrases');
+    assert.deepStrictEqual(python('decode', results.crossValues.map(result => result.phrase)), crossValues, 'Python must decode Elm phrases');
+    assert.deepStrictEqual(results, { vectors: fixtures.vectors, crossValues: crossVectors, rejected: fixtures.invalid.map(({ case: name }) => name), invalidHex });
+    process.stdout.write(JSON.stringify({ fixtureValid: 1043, fixtureInvalid: 22, additionalValid: results.vectors.length - 1043, additionalInvalid: results.rejected.length - 22, crossImplementation: crossValues.length }) + '\n');
+});
+
+for (const invalidModel of [[...model.slice(0, 1), 0, ...model.slice(2)], model.slice(0, -1), [...model, 0]]) {
+    const bad = Elm.CheckVectors.init({ flags: { model: invalidModel, vectors: [], invalid: [], invalidHex: [], crossVectors: [] } });
+    const timer = setTimeout(() => { throw new Error('Elm did not reject invalid binary'); }, 5000);
+    bad.ports.vectorResults.subscribe(result => {
+        clearTimeout(timer);
+        assert.equal(result, 'phrase-v9 model rejected');
+    });
+}
+const swappedApp = Elm.CheckVectors.init({ flags: { model: Array.from(swapped), vectors: [], invalid: [], invalidHex: [], crossVectors: [] } });
+const swappedTimer = setTimeout(() => { throw new Error('Elm did not load structurally valid swapped row'); }, 5000);
+swappedApp.ports.vectorResults.subscribe(result => {
+    clearTimeout(swappedTimer);
+    assert.deepStrictEqual(result, { vectors: [], crossValues: [], rejected: [], invalidHex: [] });
+});

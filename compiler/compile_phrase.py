@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Compile Sayable phrase-v8 token tables from a corpus and blocklist.
+"""Compile Sayable token tables from a corpus and blocklist.
 
 The prototype chooses prefix-free beginnings and context-dependent middle/end
 rows, then checks joins and walks reachable words against the blocklist.
@@ -23,6 +23,7 @@ NUM_BEGIN, NUM_END, NUM_MIDDLE = 256, 256, 512
 BEGIN_SIZE, MIDDLE_SIZE, END_SIZE = 128, 64, 32
 TOTAL_TOKENS, MAX_WORDS, MIN_WORD, MAX_WORD = 10, 4, 2, 4
 VERSION = "phrase-v8"
+SHORT_VERSION = "phrase-v9"
 
 
 def read_text(path):
@@ -66,19 +67,21 @@ def offensive_token(text, starts_word, start_terms, anywhere_terms):
     return any(t in text for t in anywhere_terms) or (starts_word and text.startswith(tuple(start_terms)))
 
 
-def build_vocabulary(words, start_terms=(), anywhere_terms=()):
-    """Top n-grams of 2-6 letters by position: ids 0-255 beginnings, 256-511 endings, 512-1023 middles.
+def build_vocabulary(words, start_terms=(), anywhere_terms=(), *, version=VERSION):
+    """Top n-grams by position: ids 0-255 beginnings, 256-511 endings, 512-1023 middles.
 
     Beginnings are prefix-free (the most common starts first, skipping any that starts another one already taken).
     Tokens that are offensive on their own are left out.
     """
     begin, end, middle = Counter(), Counter(), Counter()
+    begin_maximum, middle_maximum, end_maximum = (2, 2, 3) if version == SHORT_VERSION else (MAX_TOKEN,) * 3
     for word in words:
-        for length in range(MIN_TOKEN, min(MAX_TOKEN, len(word)) + 1):
+        for length in range(MIN_TOKEN, min(begin_maximum, len(word)) + 1):
             begin[word[:length]] += 1
+        for length in range(MIN_TOKEN, min(end_maximum, len(word)) + 1):
             end[word[-length:]] += 1
         for start in range(1, len(word) - 1):
-            for length in range(MIN_TOKEN, MAX_TOKEN + 1):
+            for length in range(MIN_TOKEN, middle_maximum + 1):
                 if start + length < len(word):
                     middle[word[start:start + length]] += 1
     tokens = []
@@ -170,7 +173,7 @@ def contexts(begin):
 
 def context(model, token):
     """The row that follows a token (a chosen beginning or a middle)."""
-    return model["begin"].index(token) if token < NUM_BEGIN else BEGIN_SIZE + token - NUM_BEGIN - NUM_END
+    return model["begin"].index(token) if token < NUM_BEGIN else len(model["begin"]) + token - NUM_BEGIN - NUM_END
 
 
 def conflicts(a, b):
@@ -392,10 +395,10 @@ def stale_bans(model, terms, banned):
     return {(ctx, t) for ctx in reached for t in banned[ctx] if (ctx, t) not in needed}
 
 
-def compile_model(corpus_path, blocklist_path, max_rounds=100):
+def compile_model(corpus_path, blocklist_path, max_rounds=100, *, version=VERSION):
     words = corpus_words(corpus_path)
     start_terms, anywhere_terms = blocklist(blocklist_path)
-    tokens = build_vocabulary(words, start_terms, anywhere_terms)
+    tokens = build_vocabulary(words, start_terms, anywhere_terms, version=version)
     text = [text_of(t) for t in tokens]
     assert all(len(t) >= MIN_TOKEN for t in text)
     counts = count_transitions(words, tokens)
@@ -408,7 +411,8 @@ def compile_model(corpus_path, blocklist_path, max_rounds=100):
         global_middle.update(row)
     for row in counts["end"].values():
         global_end.update(row)
-    begin = sorted(range(NUM_BEGIN), key=lambda i: (-counts["begin"].get(i, 0), text[i]))[:BEGIN_SIZE]
+    begin_size = NUM_BEGIN if version == SHORT_VERSION else BEGIN_SIZE
+    begin = sorted(range(NUM_BEGIN), key=lambda i: (-counts["begin"].get(i, 0), text[i]))[:begin_size]
     rows = contexts(begin)
 
     def direct_ban(ctx, token):
@@ -442,7 +446,7 @@ def compile_model(corpus_path, blocklist_path, max_rounds=100):
                 relaxed[str(ctx)] = minimum
             middle.append(m)
             end32.append(e)
-        model = {"version": VERSION, "tokens": tokens, "contexts": rows, "begin": begin,
+        model = {"version": version, "tokens": tokens, "contexts": rows, "begin": begin,
                  "middle": middle, "end32": end32, "relaxed": relaxed}
         causes = defaultdict(set)
         found = violations(model, terms, causes)
@@ -494,8 +498,14 @@ def validate(model, words, start_terms, anywhere_terms):
     trigrams = {minimum: letter_trigrams(None, minimum, seen) for minimum in range(1, MIN_TRIGRAM_WORDS + 1)}
     assert not any(re.search(r"(.)\1\1", piece) for piece in text), "a token has a letter three times in a row"
     assert all(len(t) >= MIN_TOKEN and t.isascii() and t.isalpha() and t.islower() for t in text)
+    if model.get("version") == SHORT_VERSION:
+        assert all(len(token) <= 3 for token in text), "phrase-v9 tokens must contain 2–3 letters"
+        assert all(len(token) == 2 for token in text[:NUM_BEGIN] + text[NUM_BEGIN + NUM_END:]), (
+            "phrase-v9 beginning and middle tokens must contain exactly two letters"
+        )
+    begin_size = NUM_BEGIN if model.get("version") == SHORT_VERSION else BEGIN_SIZE
     begin = [text[i] for i in model["begin"]]
-    assert len(begin) == BEGIN_SIZE and all(i < 256 for i in model["begin"])
+    assert len(begin) == begin_size and all(i < 256 for i in model["begin"])
     assert all(not conflicts(a, b) for a, b in itertools.combinations(begin, 2)), "beginnings must be prefix-free"
     assert all(triple_free("", b) for b in begin), "a beginning has three in a row"
     assert model["contexts"] == contexts(model["begin"]), "rows must follow the beginnings, then the middles"
@@ -552,6 +562,12 @@ def layout_bits():
     return len(layouts()).bit_length() - 1
 
 
+def middle_widths(version, layout):
+    if version == SHORT_VERSION:
+        return (6, 5, 5, 5) if len(layout) == 3 else (4, 4)
+    return (6,) * sum(word_length - 2 for word_length in layout)
+
+
 def encode(model, value):
     """The layout's index in the low bits, then each word's tokens left to right, each above the one before."""
     text = [text_of(t) for t in model["tokens"]]
@@ -559,13 +575,16 @@ def encode(model, value):
     lengths = table[value & (len(table) - 1)]
     value >>= layout_bits()
     words = []
+    begin_size = len(model["begin"])
+    widths = iter(middle_widths(model.get("version"), lengths))
     for length in lengths:
-        token = model["begin"][value % BEGIN_SIZE]
-        value //= BEGIN_SIZE
+        token = model["begin"][value % begin_size]
+        value //= begin_size
         word = text[token]
         for _ in range(length - 2):
-            token = model["middle"][context(model, token)][value % MIDDLE_SIZE]
-            value //= MIDDLE_SIZE
+            choices = 1 << next(widths)
+            token = model["middle"][context(model, token)][value % choices]
+            value //= choices
             word += text[token]
         token = model["end32"][context(model, token)][value % END_SIZE]
         value //= END_SIZE
@@ -580,6 +599,7 @@ def main(argv=None):
     parser.add_argument("--blocklist", type=Path, required=True)
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--report", type=Path, required=True)
+    parser.add_argument("--version", choices=(VERSION, SHORT_VERSION), default=VERSION)
     parser.add_argument("--check", action="store_true", help="fail if generated files would change")
     args = parser.parse_args(argv)
     paths = [args.corpus, args.blocklist, args.model, args.report]
@@ -587,7 +607,7 @@ def main(argv=None):
             or any(a.samefile(b) for a, b in itertools.combinations(paths, 2)
                    if a.exists() and b.exists())):
         parser.error("input and output paths must all be distinct")
-    model, rep = compile_model(args.corpus, args.blocklist)
+    model, rep = compile_model(args.corpus, args.blocklist, version=args.version)
     outputs = {
         args.model: json.dumps(model, sort_keys=True, separators=(",", ":")) + "\n",
         args.report: json.dumps(rep, sort_keys=True, indent=1) + "\n",
