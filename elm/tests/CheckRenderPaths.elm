@@ -10,7 +10,7 @@ port results : Encode.Value -> Cmd msg
 
 
 type alias Flags =
-    { model : List Int, vectors : List { value : String, phrase : String } }
+    { model : List Int, vectors : List { words : { high : Int, low : Int }, phrase : String } }
 
 
 main : Program Flags () Never
@@ -32,11 +32,18 @@ check flags =
             let
                 failures =
                     List.filter
-                        (\vector -> PhraseV9.encode model vector.value /= Ok vector.phrase || PhraseV9.decode model vector.phrase /= Ok vector.value)
+                        (\vector ->
+                            case PhraseV9.fromWords vector.words of
+                                Ok value ->
+                                    PhraseV9.encode model value /= Ok vector.phrase || PhraseV9.decode model vector.phrase /= Ok value
+
+                                Err _ ->
+                                    True
+                        )
                         flags.vectors
             in
             Encode.object
                 [ ( "checked", Encode.int (List.length flags.vectors) )
                 , ( "failures", Encode.int (List.length failures) )
-                , ( "firstFailure", Encode.string (Maybe.withDefault "" (List.head failures |> Maybe.map .value)) )
+                , ( "firstFailure", Encode.string (Maybe.withDefault "" (List.head failures |> Maybe.map .phrase)) )
                 ]

@@ -31,7 +31,6 @@ fixtures.invalid.push(
     { case: 'limit_27_invalid', phrase: 'a'.repeat(27) },
     { case: 'limit_28_invalid', phrase: 'a'.repeat(28) },
 );
-const invalidHex = ['', '0', '000000000000000', '00000000000000000', 'FFFFFFFFFFFFFFFF', '000000000000000g', '0x00000000000000', ' 000000000000000', 'é000000000000000'];
 const { spawnSync } = require('node:child_process');
 function python(operation, values) {
     const result = spawnSync('python', [path.join(__dirname, 'cross-check.py')], {
@@ -42,31 +41,42 @@ function python(operation, values) {
 }
 const crossValues = Array.from({ length: 256 }, (_, i) => (BigInt(i) * 0x9e3779b97f4a7c15n & 0xffffffffffffffffn).toString(16).padStart(16, '0'));
 const crossPhrases = python('encode', crossValues);
-const crossVectors = crossValues.map((value_hex, i) => ({ value_hex, phrase: crossPhrases[i] }));
-const app = Elm.CheckVectors.init({ flags: { model, vectors: fixtures.vectors, invalid: fixtures.invalid.map(({ case: caseName, phrase }) => ({ caseName, phrase })), invalidHex, crossVectors } });
+function toNumericVector({ value_hex, phrase }) {
+    return { words: { high: parseInt(value_hex.slice(0, 8), 16), low: parseInt(value_hex.slice(8), 16) }, phrase };
+}
+const vectors = fixtures.vectors.map(toNumericVector);
+const crossVectors = crossValues.map((value_hex, i) => toNumericVector({ value_hex, phrase: crossPhrases[i] }));
+const app = Elm.CheckVectors.init({ flags: { model, vectors, invalid: fixtures.invalid.map(({ case: caseName, phrase }) => ({ caseName, phrase })), crossVectors } });
 const reasons = ['too long: 28', 'too many words: 10', 'invalid word: ???', 'invalid word: ???', 'too few words: 2', 'invalid word layout: 2,2,2', 'word 3 digit 2: value 16 does not fit in 4 bits', 'word 1 digit 2: value 32 does not fit in 5 bits', 'word 2 digit 1: value 32 does not fit in 5 bits', 'word 2 digit 2: value 32 does not fit in 5 bits'];
+const numericMaximum = { high: 4294967295, low: 4294967295 };
+const invalidWords = [
+    'high word is outside 0..4294967295: -1',
+    'high word is outside 0..4294967295: 4294967296',
+    'low word is outside 0..4294967295: -1',
+    'low word is outside 0..4294967295: 4294967296',
+];
 const timeout = setTimeout(() => { throw new Error('Elm did not return vector results'); }, 5000);
 app.ports.vectorResults.subscribe(results => {
     clearTimeout(timeout);
     assert.equal(results.crossValues?.length, crossValues.length, 'Elm must return independently generated cross-check results');
-    assert.deepStrictEqual(results.crossValues.map(result => result.value_hex), crossValues, 'Elm must decode Python phrases');
+    assert.deepStrictEqual(results.crossValues, crossVectors, 'Elm must decode Python phrases');
     assert.deepStrictEqual(python('decode', results.crossValues.map(result => result.phrase)), crossValues, 'Python must decode Elm phrases');
     assert.deepStrictEqual(results.reasons, reasons);
-    assert.deepStrictEqual(results, { vectors: fixtures.vectors, crossValues: crossVectors, rejected: fixtures.invalid.map(({ case: name }) => name), invalidHex, reasons, encodeReasons: [true, true, true, true, true] });
+    assert.deepStrictEqual(results, { numericMaximum, invalidWords, vectors, crossValues: crossVectors, rejected: fixtures.invalid.map(({ case: name }) => name), reasons });
     process.stdout.write(JSON.stringify({ fixtureValid: 1043, fixtureInvalid: 22, additionalValid: results.vectors.length - 1043, additionalInvalid: results.rejected.length - 22, crossImplementation: crossValues.length }) + '\n');
 });
 
 for (const invalidModel of [[...model.slice(0, 1), 0, ...model.slice(2)], model.slice(0, -1), [...model, 0]]) {
-    const bad = Elm.CheckVectors.init({ flags: { model: invalidModel, vectors: [], invalid: [], invalidHex: [], crossVectors: [] } });
+    const bad = Elm.CheckVectors.init({ flags: { model: invalidModel, vectors: [], invalid: [], crossVectors: [] } });
     const timer = setTimeout(() => { throw new Error('Elm did not reject invalid binary'); }, 5000);
     bad.ports.vectorResults.subscribe(result => {
         clearTimeout(timer);
         assert.equal(result, 'phrase-v9 model rejected');
     });
 }
-const swappedApp = Elm.CheckVectors.init({ flags: { model: Array.from(swapped), vectors: [], invalid: [], invalidHex: [], crossVectors: [] } });
+const swappedApp = Elm.CheckVectors.init({ flags: { model: Array.from(swapped), vectors: [], invalid: [], crossVectors: [] } });
 const swappedTimer = setTimeout(() => { throw new Error('Elm did not load structurally valid swapped row'); }, 5000);
 swappedApp.ports.vectorResults.subscribe(result => {
     clearTimeout(swappedTimer);
-    assert.deepStrictEqual(result, { vectors: [], crossValues: [], rejected: [], invalidHex: [], reasons, encodeReasons: [true, true, true, true, true] });
+    assert.deepStrictEqual(result, { numericMaximum, invalidWords, vectors: [], crossValues: [], rejected: [], reasons });
 });

@@ -1,6 +1,7 @@
-module Sayable.PhraseV9.Bits exposing (BitField, Buffer, ReadBits, empty, fromHex, isFull, read, toHex, write)
+module Sayable.PhraseV9.Bits exposing (BitField, Buffer, ReadBits, empty, fromWords, isFull, read, toWords, write)
 
 import Array exposing (Array)
+import Bitwise
 import Result exposing (andThen)
 
 
@@ -26,40 +27,14 @@ empty =
     { octets = Array.repeat 8 0, offset = 0 }
 
 
-{-| Parse 16 lowercase hex digits into a buffer at offset zero, or return an error. -}
-fromHex : String -> Result String Buffer
-fromHex hexadecimal =
+{-| Splits validated 32-bit words into little-endian octets at offset zero. -}
+fromWords : { high : Int, low : Int } -> Buffer
+fromWords { high, low } =
     let
-        nibble ( index, char ) =
-            if char >= '0' && char <= '9' then
-                Ok (Char.toCode char - Char.toCode '0')
-
-            else if char >= 'a' && char <= 'f' then
-                Ok (Char.toCode char - Char.toCode 'a' + 10)
-
-            else
-                Err ("invalid character at position " ++ String.fromInt index ++ ": " ++ String.fromChar char)
-
-        add char result =
-            Result.map2 (\digits digit -> digit :: digits) result (nibble char)
-
-        octets nibbles =
-            case nibbles of
-                low :: high :: rest ->
-                    (low + 16 * high) :: octets rest
-
-                _ ->
-                    []
+        octets word =
+            List.map (\shift -> Bitwise.and 0xFF (Bitwise.shiftRightZfBy shift word)) [ 0, 8, 16, 24 ]
     in
-    if String.length hexadecimal /= 16 then
-        Err ("invalid length: " ++ String.fromInt (String.length hexadecimal))
-
-    else
-        hexadecimal
-            |> String.toList
-            |> List.indexedMap Tuple.pair
-            |> List.foldl add (Ok [])
-            |> Result.map (\digits -> { octets = Array.fromList (octets digits), offset = 0 })
+    { octets = Array.fromList (octets low ++ octets high), offset = 0 }
 
 
 {-| Return whether the offset has reached the 64-bit capacity. -}
@@ -144,18 +119,13 @@ write { width, value } buffer =
             )
 
 
-{-| Render octets as lowercase hex, most-significant octet first, regardless of offset. -}
-toHex : Buffer -> String
-toHex buffer =
+{-| Assembles the octets of a valid buffer into unsigned words, ignoring the offset. -}
+toWords : Buffer -> { high : Int, low : Int }
+toWords buffer =
     let
-        hex digit =
-            if digit < 10 then
-                Char.fromCode (Char.toCode '0' + digit)
-
-            else
-                Char.fromCode (Char.toCode 'a' + digit - 10)
-
-        render byte =
-            [ hex (byte // 16), hex (modBy 16 byte) ]
+        wordAt start =
+            buffer.octets
+                |> Array.slice start (start + 4)
+                |> Array.foldr (\octet word -> word * 256 + octet) 0
     in
-    buffer.octets |> Array.toList |> List.reverse |> List.concatMap render |> String.fromList
+    { high = wordAt 4, low = wordAt 0 }

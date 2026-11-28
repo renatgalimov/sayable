@@ -28,11 +28,11 @@ check flags =
         load values =
             PhraseV9.loadModel (Bytes.encode (Bytes.sequence (List.map Bytes.unsignedInt8 values)))
 
-        value =
-            "0000000000000000"
+        zero =
+            PhraseV9.fromWords { high = 0, low = 0 }
     in
-    case ( load flags.first, load flags.ending, load flags.middle ) of
-        ( Ok first, Ok ending, Ok middle ) ->
+    case ( zero, ( load flags.first, load flags.ending, load flags.middle ) ) of
+        ( Ok value, ( Ok first, Ok ending, Ok middle ) ) ->
             case ( PhraseV9.encode first value, PhraseV9.encode ending value, PhraseV9.encode middle value ) of
                 ( Ok firstPhrase, Ok endingPhrase, Ok middlePhrase ) ->
                     Encode.object

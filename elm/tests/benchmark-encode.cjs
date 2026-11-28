@@ -5,7 +5,10 @@ const { performance } = require('node:perf_hooks');
 if (!global.gc) throw new Error('Run with node --expose-gc');
 const { Elm } = require(path.resolve(process.argv[2]));
 const bytes = [...fs.readFileSync(process.argv[3])];
-const values = Array.from({ length: 50000 }, (_, i) => (BigInt(i) * 0x9e3779b97f4a7c15n & 0xffffffffffffffffn).toString(16).padStart(16, '0'));
+const values = Array.from({ length: 50000 }, (_, i) => {
+  const value = BigInt(i) * 0x9e3779b97f4a7c15n & 0xffffffffffffffffn;
+  return { high: Number(value >> 32n), low: Number(value & 0xffffffffn) };
+});
 global.gc();
 const before = process.memoryUsage();
 const app = Elm.BenchmarkEncode.init({ flags: bytes });

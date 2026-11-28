@@ -1,4 +1,4 @@
-module Sayable.PhraseV9 exposing (DecodeError(..), EncodeError(..), Model, ModelError, decode, encode, loadModel)
+module Sayable.PhraseV9 exposing (DecodeError(..), EncodeError(..), Model, ModelError, UInt64, decode, encode, fromWords, loadModel, toWords)
 
 import Array exposing (Array)
 import Bitwise
@@ -17,9 +17,12 @@ type alias ModelError =
     ModelLoader.ModelError
 
 
+type UInt64
+    = UInt64 { high : Int, low : Int }
+
+
 type EncodeError
-    = InvalidHex String
-    | RenderError String
+    = RenderError String
 
 
 type DecodeError
@@ -120,12 +123,29 @@ loadModel bytes =
     ModelLoader.load bytes |> Result.map Model
 
 
-{-| Encodes 16 lowercase hexadecimal digits as a phrase, reporting invalid hex or rendering errors. -}
-encode : Model -> String -> Result EncodeError String
-encode (Model tables) hexadecimal =
-    Bits.fromHex hexadecimal
-        |> Result.mapError InvalidHex
-        |> andThen (\bits -> renderBits tables bits |> Result.mapError RenderError)
+{-| Constructs a UInt64 from its unsigned high and low 32-bit words or reports an out-of-range word. -}
+fromWords : { high : Int, low : Int } -> Result String UInt64
+fromWords words =
+    if words.high < 0 || words.high > 0xFFFFFFFF then
+        Err ("high word is outside 0..4294967295: " ++ String.fromInt words.high)
+
+    else if words.low < 0 || words.low > 0xFFFFFFFF then
+        Err ("low word is outside 0..4294967295: " ++ String.fromInt words.low)
+
+    else
+        Ok (UInt64 words)
+
+
+{-| Returns the unsigned high and low 32-bit words of a UInt64. -}
+toWords : UInt64 -> { high : Int, low : Int }
+toWords (UInt64 words) =
+    words
+
+
+{-| Encodes an unsigned 64-bit integer as a phrase, or reports a rendering error. -}
+encode : Model -> UInt64 -> Result EncodeError String
+encode (Model tables) (UInt64 words) =
+    renderBits tables (Bits.fromWords words) |> Result.mapError RenderError
 
 
 {-| Reads the low four bits to select a layout and renders the remaining bits as words. -}
@@ -146,8 +166,8 @@ renderBits tables bits =
         |> andThen (renderWords tables)
 
 
-{-| Decodes a three- or four-word phrase to lowercase hex, rejecting invalid phrases. -}
-decode : Model -> String -> Result DecodeError String
+{-| Decodes a three- or four-word phrase to an unsigned 64-bit integer, rejecting invalid phrases. -}
+decode : Model -> String -> Result DecodeError UInt64
 decode (Model tables) phrase =
     splitPhrase phrase
         |> andThen (parseWords (ModelLoader.decoding tables))
@@ -188,8 +208,8 @@ parseWords tables words =
         words
 
 
-{-| Finds the token-count layout and packs its index and word digits into hexadecimal. -}
-decodeWordDigits : List (List Int) -> Result DecodeError String
+{-| Finds the token-count layout and packs its index and word digits into an unsigned 64-bit integer. -}
+decodeWordDigits : List (List Int) -> Result DecodeError UInt64
 decodeWordDigits wordDigits =
     let
         layout =
@@ -214,7 +234,7 @@ decodeWordDigits wordDigits =
                     }
                     |> Result.mapError InvalidPhrase
             )
-        |> Result.map Bits.toHex
+        |> Result.map (Bits.toWords >> UInt64)
 
 
 {-| Returns the number of tokens in a short, medium, or long word. -}

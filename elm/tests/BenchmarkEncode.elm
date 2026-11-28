@@ -8,14 +8,14 @@ import Sayable.PhraseV9 as PhraseV9
 port ready : Bool -> Cmd msg
 
 
-port encodeBatch : (List String -> msg) -> Sub msg
+port encodeBatch : (List { high : Int, low : Int } -> msg) -> Sub msg
 
 
 port encoded : Int -> Cmd msg
 
 
 type Msg
-    = EncodeBatch (List String)
+    = EncodeBatch (List { high : Int, low : Int })
 
 
 main : Program (List Int) (Maybe PhraseV9.Model) Msg
@@ -38,11 +38,11 @@ main =
                         Just loaded ->
                             List.foldl
                                 (\value total ->
-                                    case PhraseV9.encode loaded value of
-                                        Ok phrase ->
+                                    case PhraseV9.fromWords value |> Result.toMaybe |> Maybe.andThen (PhraseV9.encode loaded >> Result.toMaybe) of
+                                        Just phrase ->
                                             total + String.length phrase
 
-                                        Err _ ->
+                                        Nothing ->
                                             -1000000000
                                 )
                                 0

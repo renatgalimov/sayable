@@ -36,17 +36,22 @@ The compiler fails when it cannot construct or validate the tables; it must run 
 
 ## Elm codec
 
-`elm/src/Sayable/PhraseV9.elm` loads the [phrase-v9 binary model](models/phrase-v9.bin) once and keeps the model opaque. Pass its `Bytes` to `loadModel`, then reuse the resulting model. Values enter and leave as exactly 16 lowercase hexadecimal digits. The loader validates the table structure, but not the model's identity: verify the SHA-256 in [the binary format](FORMAT.md#phrase-v9-binary-model) before loading a separately fetched asset. The JSON is a compiler and reference input, not a runtime fallback. Distribute the model's [CC BY-SA 4.0 notices](models/NOTICE.md) alongside the binary; the codec is MIT-licensed.
+`elm/src/Sayable/PhraseV9.elm` loads the [phrase-v9 binary model](models/phrase-v9.bin) once and keeps the model opaque. Pass its `Bytes` to `loadModel`, then reuse the resulting model. Values enter and leave as an opaque `UInt64`, built from two unsigned 32-bit integers. Keeping the high and low words separate preserves all 64 bits on the JavaScript runtime. The loader validates the table structure, but not the model's identity: verify the SHA-256 in [the binary format](FORMAT.md#phrase-v9-binary-model) before loading a separately fetched asset. The JSON is a compiler and reference input, not a runtime fallback. Distribute the model's [CC BY-SA 4.0 notices](models/NOTICE.md) alongside the binary; the codec is MIT-licensed.
 
 ```elm
-PhraseV9.encode model "0000deadbeefcafe" -- Ok "bleviolo ugcino batara"
-PhraseV9.decode model "bleviolo ugcino batara" -- Ok "0000deadbeefcafe"
+PhraseV9.fromWords { high = 0xDEAD, low = 0xBEEFCAFE }
+    |> Result.toMaybe
+    |> Maybe.andThen (PhraseV9.encode model >> Result.toMaybe)
+-- Just "bleviolo ugcino batara"
+
+PhraseV9.decode model "bleviolo ugcino batara" |> Result.map PhraseV9.toWords
+-- Ok { high = 57005, low = 3203386110 }
 PhraseV9.decode model "??? maan maan" -- Err (PhraseV9.InvalidPhrase "invalid word: ???")
 ```
 
-`decode` returns `InvalidPhrase String` with a reason for rejected input, including length, word count, malformed words, layout, or an out-of-range digit's zero-based word and digit positions, value, and bit width. `encode` returns `InvalidHex String` with the actual length or the first invalid character and its zero-based position; length is checked first. An unexpected rendering failure returns `RenderError String` with its cause. `loadModel` returns a string describing a binary decoding or model validation failure. The lower-level `Bits.read` now returns named fields for the value and remaining buffer; `Bits.write` accepts a record with the bit width and value. Code using the earlier tuple or positional arguments must be updated.
+`decode` returns `InvalidPhrase String` with a reason for rejected input, including length, word count, malformed words, layout, or an out-of-range digit's zero-based word and digit positions, value, and bit width. `fromWords` rejects either word outside `0..4294967295`. An unexpected rendering failure from `encode` returns `RenderError String` with its cause. `loadModel` returns a string describing a binary decoding or model validation failure. The lower-level `Bits.read` now returns named fields for the value and remaining buffer; `Bits.write` accepts a record with the bit width and value. Code using the earlier tuple or positional arguments must be updated.
 
-The lower-level `Sayable.PhraseV9.Model.Tables` is now opaque: direct consumers must use `Model.decoding` to inspect its decoder tables, rather than accessing or constructing the old record. The documented `Sayable.PhraseV9` API is unchanged.
+The lower-level `Sayable.PhraseV9.Model.Tables` is now opaque: direct consumers must use `Model.decoding` to inspect its decoder tables, rather than accessing or constructing the old record.
 
 To regenerate the v9 tables from the bundled corpus, run the compiler command above with `--version phrase-v9` and `phrase-v9` output filenames. Drop `--check` to write the outputs. Run `python compiler/pack_phrase_v9.py` to regenerate the binary, or add `--check` to compare it without writing.
 

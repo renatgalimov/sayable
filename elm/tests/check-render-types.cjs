@@ -13,11 +13,13 @@ try {
   fs.symlinkSync(path.join(project, 'src'), path.join(temp, 'src'));
   fs.mkdirSync(path.join(temp, 'probes'));
   function compile(body) {
-    fs.writeFileSync(path.join(temp, 'probes/Probe.elm'), `module Probe exposing (probe)\nimport Array\nimport Sayable.PhraseV9.Model as Model\n${body}\n`);
+    fs.writeFileSync(path.join(temp, 'probes/Probe.elm'), `module Probe exposing (probe)\nimport Array\nimport Sayable.PhraseV9 as PhraseV9\nimport Sayable.PhraseV9.Model as Model\n${body}\n`);
     return spawnSync(elm, ['make', 'probes/Probe.elm', '--output=/dev/null'], { cwd: temp, encoding: 'utf8', timeout: 120000 });
   }
   const good = compile('probe : Model.Middle -> Maybe Model.Last\nprobe = Model.secondMiddle 0');
   assert.equal(good.status, 0, good.stderr);
+  const numeric = compile('probe : Result String PhraseV9.UInt64\nprobe = PhraseV9.fromWords { high = 0xFFFFFFFF, low = 0xFFFFFFFF }');
+  assert.equal(numeric.status, 0, numeric.stderr);
   for (const body of [
     'probe : Model.Last -> Maybe Model.Last\nprobe = Model.secondMiddle 0',
     'probe : Model.Beginning -> Maybe Model.Last\nprobe = Model.secondMiddle 0',
@@ -27,6 +29,8 @@ try {
     'probe : Model.Middle\nprobe = Model.Middle { leaf = { text = "forged", endings = Array.empty }, middles = Array.empty }',
     'probe : Model.Last\nprobe = Model.Last { text = "forged", endings = Array.empty }',
     'probe = Model.compileRender',
+    'probe : PhraseV9.UInt64\nprobe = PhraseV9.UInt64 { high = -1, low = 0 }',
+    'probe : PhraseV9.Model -> Result PhraseV9.EncodeError String\nprobe model = PhraseV9.encode model "ffffffffffffffff"',
     'probe : Model.Tables\nprobe = { tokens = [], render = [] }',
     'probe : Model.Tables -> Model.Tables -> Model.Tables\nprobe (Model.Tables a) (Model.Tables b) = Model.Tables { a | render = b.render }',
   ]) {
@@ -34,7 +38,7 @@ try {
     assert.notEqual(bad.status, 0, body);
     assert.match(bad.stderr, /TYPE MISMATCH|does not expose|cannot find/i, body + '\n' + bad.stderr);
   }
-  console.log('opaque phase and model compile-negative checks passed');
+  console.log('opaque phase, model and UInt64 compile-negative checks passed');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

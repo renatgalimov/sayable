@@ -40,7 +40,7 @@ function add(layoutIndex, wordIndex, begin, first, second, end) {
     words.push(word);
   });
   assert.equal(offset, 64);
-  vectors.push({ value: value.toString(16).padStart(16, '0'), phrase: words.join(' ') });
+  vectors.push({ words: { high: Number(value >> 32n), low: Number(value & 0xffffffffn) }, phrase: words.join(' ') });
 }
 for (let layout = 0; layout < allLayouts.length; layout++) {
   allLayouts[layout].forEach((length, word) => {
