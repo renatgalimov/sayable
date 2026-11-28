@@ -44,11 +44,11 @@ isFull buffer =
 
 
 {-| Reject invalid buffers, widths outside 0..53, or operations exceeding the 64-bit capacity. -}
-validate : String -> Int -> Buffer -> Result String ()
-validate operation width buffer =
+validate : Int -> Buffer -> Result String ()
+validate width buffer =
     let
         details =
-            operation ++ " at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: "
+            "at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: "
     in
     if Array.length buffer.octets /= 8 then
         Err (details ++ "expected 8 octets, got " ++ String.fromInt (Array.length buffer.octets))
@@ -73,7 +73,8 @@ validate operation width buffer =
 {-| Read up to 53 bits least-significant bit first and advance the offset by width, or return an error. -}
 read : Int -> Buffer -> Result String ReadBits
 read width buffer =
-    validate "read" width buffer
+    validate width buffer
+        |> Result.mapError (\reason -> "read " ++ reason)
         |> Result.map
             (\_ ->
                 let
@@ -93,7 +94,8 @@ read width buffer =
 {-| Write up to 53 bits least-significant bit first and advance the offset by width, or reject invalid input. -}
 write : BitField -> Buffer -> Result String Buffer
 write { width, value } buffer =
-    validate "write" width buffer
+    validate width buffer
+        |> Result.mapError (\reason -> "write " ++ reason)
         |> andThen
             (\_ ->
                 if value < 0 || value >= 2 ^ width then
