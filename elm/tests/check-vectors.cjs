@@ -42,13 +42,15 @@ const crossValues = Array.from({ length: 256 }, (_, i) => (BigInt(i) * 0x9e3779b
 const crossPhrases = python('encode', crossValues);
 const crossVectors = crossValues.map((value_hex, i) => ({ value_hex, phrase: crossPhrases[i] }));
 const app = Elm.CheckVectors.init({ flags: { model, vectors: fixtures.vectors, invalid: fixtures.invalid.map(({ case: caseName, phrase }) => ({ caseName, phrase })), invalidHex, crossVectors } });
+const reasons = ['too long: 28', 'too many words: 10', 'invalid word: ???', 'invalid word: ???', 'too few words: 2', 'invalid word layout', 'word digits out of range'];
 const timeout = setTimeout(() => { throw new Error('Elm did not return vector results'); }, 5000);
 app.ports.vectorResults.subscribe(results => {
     clearTimeout(timeout);
     assert.equal(results.crossValues?.length, crossValues.length, 'Elm must return independently generated cross-check results');
     assert.deepStrictEqual(results.crossValues.map(result => result.value_hex), crossValues, 'Elm must decode Python phrases');
     assert.deepStrictEqual(python('decode', results.crossValues.map(result => result.phrase)), crossValues, 'Python must decode Elm phrases');
-    assert.deepStrictEqual(results, { vectors: fixtures.vectors, crossValues: crossVectors, rejected: fixtures.invalid.map(({ case: name }) => name), invalidHex });
+    assert.deepStrictEqual(results.reasons, reasons);
+    assert.deepStrictEqual(results, { vectors: fixtures.vectors, crossValues: crossVectors, rejected: fixtures.invalid.map(({ case: name }) => name), invalidHex, reasons, encodeReasons: [true, true, true, true, true] });
     process.stdout.write(JSON.stringify({ fixtureValid: 1043, fixtureInvalid: 22, additionalValid: results.vectors.length - 1043, additionalInvalid: results.rejected.length - 22, crossImplementation: crossValues.length }) + '\n');
 });
 
@@ -64,5 +66,5 @@ const swappedApp = Elm.CheckVectors.init({ flags: { model: Array.from(swapped), 
 const swappedTimer = setTimeout(() => { throw new Error('Elm did not load structurally valid swapped row'); }, 5000);
 swappedApp.ports.vectorResults.subscribe(result => {
     clearTimeout(swappedTimer);
-    assert.deepStrictEqual(result, { vectors: [], crossValues: [], rejected: [], invalidHex: [] });
+    assert.deepStrictEqual(result, { vectors: [], crossValues: [], rejected: [], invalidHex: [], reasons, encodeReasons: [true, true, true, true, true] });
 });

@@ -36,14 +36,33 @@ checkVectors flags =
         Ok model ->
             Encode.object
                 [ ( "vectors", Encode.list (checkVector model) flags.vectors )
+                , ( "reasons", Encode.list (decodeReason model) [ String.repeat 28 "a", String.join " " (List.repeat 10 "a"), "??? maan maan", "maan ??? maan", "maan maan", "maan maan maan", "maan maan maan matazion" ] )
                 , ( "crossValues", Encode.list (checkVector model) flags.crossVectors )
-                , ( "invalidHex", flags.invalidHex |> List.filter (\value -> PhraseV9.encode model value == Err PhraseV9.InvalidHex) |> Encode.list Encode.string )
+                , ( "invalidHex", flags.invalidHex |> List.filter (\value -> Result.toMaybe (PhraseV9.encode model value) == Nothing) |> Encode.list Encode.string )
+                , ( "encodeReasons", Encode.list Encode.bool
+                        [ PhraseV9.encode model "" == Err (PhraseV9.InvalidHex "invalid length: 0")
+                        , PhraseV9.encode model "00000000000000000" == Err (PhraseV9.InvalidHex "invalid length: 17")
+                        , PhraseV9.encode model "FFFFFFFFFFFFFFFF" == Err (PhraseV9.InvalidHex "invalid character at position 0: F")
+                        , PhraseV9.encode model "000000000000000g" == Err (PhraseV9.InvalidHex "invalid character at position 15: g")
+                        , PhraseV9.encode model "é000000000000000" == Err (PhraseV9.InvalidHex "invalid character at position 0: é")
+                        ]
+                  )
                 , ( "rejected"
                   , flags.invalid
-                        |> List.filter (\fixture -> PhraseV9.decode model fixture.phrase == Err PhraseV9.InvalidPhrase)
+                        |> List.filter (\fixture -> Result.toMaybe (PhraseV9.decode model fixture.phrase) == Nothing)
                         |> Encode.list (\fixture -> Encode.string fixture.caseName)
                   )
                 ]
+
+
+decodeReason : PhraseV9.Model -> String -> Encode.Value
+decodeReason model phrase =
+    case PhraseV9.decode model phrase of
+        Err (PhraseV9.InvalidPhrase reason) ->
+            Encode.string reason
+
+        Ok _ ->
+            Encode.string "unexpected success"
 
 
 checkVector : PhraseV9.Model -> { value_hex : String, phrase : String } -> Encode.Value

@@ -41,7 +41,10 @@ The compiler fails when it cannot construct or validate the tables; it must run 
 ```elm
 PhraseV9.encode model "0000deadbeefcafe" -- Ok "bleviolo ugcino batara"
 PhraseV9.decode model "bleviolo ugcino batara" -- Ok "0000deadbeefcafe"
+PhraseV9.decode model "??? maan maan" -- Err (PhraseV9.InvalidPhrase "invalid word: ???")
 ```
+
+`decode` returns `InvalidPhrase String` with a reason for rejected input, including length, word count, malformed words, layout, or out-of-range word digits. This replaces the earlier nullary `InvalidPhrase` constructor; callers matching it must handle its reason. `encode` returns `InvalidHex String` with the actual length or the first invalid character and its zero-based position; length is checked first. An unexpected model or rendering failure returns `RenderError` instead. Callers matching the earlier nullary `InvalidHex` must handle these constructors.
 
 To regenerate the v9 tables from the bundled corpus, run the compiler command above with `--version phrase-v9` and `phrase-v9` output filenames. Drop `--check` to write the outputs. Run `python compiler/pack_phrase_v9.py` to regenerate the binary, or add `--check` to compare it without writing.
 

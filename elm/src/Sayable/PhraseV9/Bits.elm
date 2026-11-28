@@ -12,21 +12,21 @@ empty =
     { octets = Array.repeat 8 0, offset = 0 }
 
 
-fromHex : String -> Maybe Buffer
+fromHex : String -> Result String Buffer
 fromHex hexadecimal =
     let
-        nibble char =
+        nibble ( index, char ) =
             if char >= '0' && char <= '9' then
-                Just (Char.toCode char - Char.toCode '0')
+                Ok (Char.toCode char - Char.toCode '0')
 
             else if char >= 'a' && char <= 'f' then
-                Just (Char.toCode char - Char.toCode 'a' + 10)
+                Ok (Char.toCode char - Char.toCode 'a' + 10)
 
             else
-                Nothing
+                Err ("invalid character at position " ++ String.fromInt index ++ ": " ++ String.fromChar char)
 
         add char result =
-            Maybe.map2 (::) (nibble char) result
+            Result.map2 (\digits digit -> digit :: digits) result (nibble char)
 
         octets nibbles =
             case nibbles of
@@ -37,14 +37,14 @@ fromHex hexadecimal =
                     []
     in
     if String.length hexadecimal /= 16 then
-        Nothing
+        Err ("invalid length: " ++ String.fromInt (String.length hexadecimal))
 
     else
         hexadecimal
             |> String.toList
-            |> List.reverse
-            |> List.foldr add (Just [])
-            |> Maybe.map (\digits -> { octets = Array.fromList (octets digits), offset = 0 })
+            |> List.indexedMap Tuple.pair
+            |> List.foldl add (Ok [])
+            |> Result.map (\digits -> { octets = Array.fromList (octets digits), offset = 0 })
 
 
 isFull : Buffer -> Bool

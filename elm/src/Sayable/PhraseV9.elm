@@ -16,11 +16,12 @@ type alias ModelError =
 
 
 type EncodeError
-    = InvalidHex
+    = InvalidHex String
+    | RenderError
 
 
 type DecodeError
-    = InvalidPhrase
+    = InvalidPhrase String
 
 
 type alias Tables =
@@ -35,8 +36,8 @@ loadModel bytes =
 encode : Model -> String -> Result EncodeError String
 encode (Model tables) hexadecimal =
     Bits.fromHex hexadecimal
-        |> Maybe.andThen (renderBits tables)
-        |> Result.fromMaybe InvalidHex
+        |> Result.mapError InvalidHex
+        |> Result.andThen (\bits -> renderBits tables bits |> Result.fromMaybe RenderError)
 
 
 renderBits : Tables -> Bits.Buffer -> Maybe String
@@ -51,24 +52,46 @@ renderBits tables bits =
 
 decode : Model -> String -> Result DecodeError String
 decode (Model tables) phrase =
+    splitPhrase phrase
+        |> Result.andThen validateWordCount
+        |> Result.andThen (parseWords tables)
+        |> Result.andThen decodeWordDigits
+
+
+splitPhrase : String -> Result DecodeError (List String)
+splitPhrase phrase =
     if String.length phrase > 27 then
-        Err InvalidPhrase
+        Err (InvalidPhrase ("too long: " ++ String.fromInt (String.length phrase)))
 
     else
-        let
-            words =
-                String.split " " phrase
-        in
-        if List.length words /= 3 && List.length words /= 4 then
-            Err InvalidPhrase
-
-        else
-            List.foldr (\word parsed -> Maybe.map2 (::) (parseWord tables word) parsed) (Just []) words
-                |> Maybe.andThen decodeWordDigits
-                |> Result.fromMaybe InvalidPhrase
+        Ok (String.split " " phrase)
 
 
-decodeWordDigits : List (List Int) -> Maybe String
+validateWordCount : List String -> Result DecodeError (List String)
+validateWordCount words =
+    if List.length words > 4 then
+        Err (InvalidPhrase ("too many words: " ++ String.fromInt (List.length words)))
+
+    else if List.length words < 3 then
+        Err (InvalidPhrase ("too few words: " ++ String.fromInt (List.length words)))
+
+    else
+        Ok words
+
+
+parseWords : Tables -> List String -> Result DecodeError (List (List Int))
+parseWords tables words =
+    List.foldr
+        (\word parsed ->
+            Result.map2 (::)
+                (parseWord tables word |> Result.fromMaybe (InvalidPhrase ("invalid word: " ++ word)))
+                parsed
+        )
+        (Ok [])
+        words
+
+
+decodeWordDigits : List (List Int) -> Result DecodeError String
 decodeWordDigits wordDigits =
     let
         layout =
@@ -78,10 +101,12 @@ decodeWordDigits wordDigits =
         |> Array.toIndexedList
         |> List.filter (\( _, lengths ) -> lengths == layout)
         |> List.head
-        |> Maybe.andThen
+        |> Result.fromMaybe (InvalidPhrase "invalid word layout")
+        |> Result.andThen
             (\( layoutIndex, _ ) ->
                 packWords wordDigits (middleWidths layout) (Bits.write 4 layoutIndex Bits.empty)
                     |> Maybe.map Bits.toHex
+                    |> Result.fromMaybe (InvalidPhrase "word digits out of range")
             )
 
 
