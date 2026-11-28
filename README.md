@@ -46,6 +46,8 @@ PhraseV9.decode model "??? maan maan" -- Err (PhraseV9.InvalidPhrase "invalid wo
 
 `decode` returns `InvalidPhrase String` with a reason for rejected input, including length, word count, malformed words, layout, or an out-of-range digit's zero-based word and digit positions, value, and bit width. `encode` returns `InvalidHex String` with the actual length or the first invalid character and its zero-based position; length is checked first. An unexpected rendering failure returns `RenderError String` with its cause. `loadModel` returns a string describing a binary decoding or model validation failure. The lower-level `Bits.read` now returns named fields for the value and remaining buffer; `Bits.write` accepts a record with the bit width and value. Code using the earlier tuple or positional arguments must be updated.
 
+The lower-level `Sayable.PhraseV9.Model.Tables` is now opaque: direct consumers must use `Model.decoding` to inspect its decoder tables, rather than accessing or constructing the old record. The documented `Sayable.PhraseV9` API is unchanged.
+
 To regenerate the v9 tables from the bundled corpus, run the compiler command above with `--version phrase-v9` and `phrase-v9` output filenames. Drop `--check` to write the outputs. Run `python compiler/pack_phrase_v9.py` to regenerate the binary, or add `--check` to compare it without writing.
 
 With Elm 0.19.3 and Node.js installed, run the conformance check:
@@ -58,13 +60,22 @@ elm make tests/CheckModel.elm --optimize --output=elm-stuff/check-model.js
 node tests/check-model.cjs elm-stuff/check-model.js ../models/phrase-v9.bin
 elm make tests/CheckVectors.elm --optimize --output=elm-stuff/check-vectors.js
 node tests/check-vectors.cjs elm-stuff/check-vectors.js
+elm make tests/CheckIndependentModels.elm --optimize --output=elm-stuff/check-independent.js
+node tests/check-independent-models.cjs elm-stuff/check-independent.js
+elm make tests/CheckRenderGraph.elm --optimize --output=elm-stuff/check-render-graph.js
+node tests/check-render-graph.cjs elm-stuff/check-render-graph.js
+elm make tests/CheckRenderPaths.elm --optimize --output=elm-stuff/check-render-paths.js
+node tests/check-render-paths.cjs elm-stuff/check-render-paths.js
+node tests/check-render-types.cjs "$(command -v elm)"
 ```
 
-The binary is 81,716 bytes raw and 63,034 bytes gzip (level 9). On the development machine, 15 optimized Node.js runs measured a 0.014 ms median cached file read and 48.0 ms median worker initialization; the latter includes Elm flag decoding, conversion to `Bytes`, model validation and port delivery, but not file I/O. The first initialization took 94.2 ms, and preparing the JavaScript byte array took 3.9 ms. Timings vary by machine. Reproduce them from `elm/` with:
+The binary is 81,716 bytes raw and 63,795 bytes gzip (Node.js 22, level 9). On the development machine, 15 optimized Node.js 22 runs measured a 0.023 ms median cached file read and 59.6 ms median worker initialization; the latter includes Elm flag decoding, conversion to `Bytes`, model validation, render graph compilation and port delivery, but not file I/O. The first initialization took 98.5 ms, and preparing the JavaScript byte array took 3.3 ms. Timings and gzip size vary by runtime and machine. Reproduce them from `elm/` with:
 
 ```sh
 elm make tests/BenchmarkModel.elm --optimize --output=elm-stuff/benchmark-model.js
 node tests/benchmark-startup.cjs elm-stuff/benchmark-model.js ../models/phrase-v9.bin
+elm make tests/BenchmarkEncode.elm --optimize --output=elm-stuff/benchmark-encode.js
+node --expose-gc tests/benchmark-encode.cjs elm-stuff/benchmark-encode.js ../models/phrase-v9.bin
 ```
 
 ## Contributing

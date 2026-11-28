@@ -53,6 +53,7 @@ jobs:
           gzip -d "$archive"
           chmod +x "$RUNNER_TEMP/elm"
       - name: Check Elm codec against the shared vectors
+        timeout-minutes: 10
         working-directory: elm
         run: |
           "$RUNNER_TEMP/elm" make tests/CheckBits.elm --optimize --output=elm-stuff/check-bits.js
@@ -61,5 +62,12 @@ jobs:
           node tests/check-model.cjs elm-stuff/check-model.js ../models/phrase-v9.bin
           "$RUNNER_TEMP/elm" make tests/CheckVectors.elm --optimize --output=elm-stuff/check-vectors.js
           node tests/check-vectors.cjs elm-stuff/check-vectors.js
+          "$RUNNER_TEMP/elm" make tests/CheckIndependentModels.elm --optimize --output=elm-stuff/check-independent.js
+          node tests/check-independent-models.cjs elm-stuff/check-independent.js
+          "$RUNNER_TEMP/elm" make tests/CheckRenderGraph.elm --optimize --output=elm-stuff/check-render-graph.js
+          node tests/check-render-graph.cjs elm-stuff/check-render-graph.js
+          "$RUNNER_TEMP/elm" make tests/CheckRenderPaths.elm --optimize --output=elm-stuff/check-render-paths.js
+          node tests/check-render-paths.cjs elm-stuff/check-render-paths.js
+          node tests/check-render-types.cjs "$RUNNER_TEMP/elm"
       - name: Check all tracked files
         run: pre-commit run --all-files --show-diff-on-failure

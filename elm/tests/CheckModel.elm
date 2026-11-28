@@ -23,7 +23,11 @@ check values =
         Err reason ->
             Encode.string (publicReason reason)
 
-        Ok tables ->
+        Ok model ->
+            let
+                tables =
+                    Model.decoding model
+            in
             Encode.object
                 [ ( "tokens", Encode.array Encode.string tables.tokens )
                 , ( "begin", Encode.array Encode.int tables.beginnings )

@@ -29,26 +29,59 @@ type alias Tables =
     ModelLoader.Tables
 
 
+type WordShape
+    = Short
+    | Medium
+    | Long
+
+
+type MiddleWidth
+    = FourBits
+    | FiveBits
+    | SixBits
+
+
+type PhraseLength
+    = ThreeWords
+    | FourWords
+
+
+type MiddlePosition
+    = FirstMiddle
+    | LaterMiddle
+
+
+type WordPlan
+    = ShortWord
+    | MediumWord MiddleWidth
+    | LongWord MiddleWidth MiddleWidth
+
+
 type alias PhraseRenderState =
-    { layout : List Int
-    , remainingWidths : List Int
+    { layout : List WordPlan
     , remainingBits : Bits.Buffer
     , wordsReversed : List String
     }
 
 
+type SuffixPlan
+    = EndBeginning ModelLoader.Beginning
+    | FirstOfOne ModelLoader.Beginning MiddleWidth
+    | FirstOfTwo ModelLoader.Beginning MiddleWidth MiddleWidth
+    | EndMiddle ModelLoader.Middle
+    | SecondOfTwo ModelLoader.Middle MiddleWidth
+    | EndLast ModelLoader.Last
+
+
 type alias SuffixRenderState =
-    { previousToken : Int
-    , middlesRemaining : Int
+    { plan : SuffixPlan
     , prefix : String
-    , remainingWidths : List Int
     , remainingBits : Bits.Buffer
     }
 
 
 type alias RenderedWord =
     { word : String
-    , remainingWidths : List Int
     , remainingBits : Bits.Buffer
     }
 
@@ -93,13 +126,12 @@ renderBits tables bits =
     Bits.read 4 bits
         |> andThen
             (\{ value, remainingBits } ->
-                Array.get value layouts
+                Array.get value shapeLayouts
                     |> fromMaybe ("invalid layout index: " ++ String.fromInt value)
                     |> andThen
                         (\layout ->
                             renderWords tables
-                                { layout = layout
-                                , remainingWidths = middleWidths layout
+                                { layout = planWords (if List.length layout == 3 then ThreeWords else FourWords) FirstMiddle layout
                                 , remainingBits = remainingBits
                                 , wordsReversed = []
                                 }
@@ -110,7 +142,7 @@ renderBits tables bits =
 decode : Model -> String -> Result DecodeError String
 decode (Model tables) phrase =
     splitPhrase phrase
-        |> andThen (parseWords tables)
+        |> andThen (parseWords (ModelLoader.decoding tables))
         |> andThen decodeWordDigits
 
 
@@ -134,7 +166,7 @@ splitPhrase phrase =
             Ok words
 
 
-parseWords : Tables -> List String -> Result DecodeError (List (List Int))
+parseWords : ModelLoader.DecodingTables -> List String -> Result DecodeError (List (List Int))
 parseWords tables words =
     List.foldr
         (\word parsed ->
@@ -174,8 +206,21 @@ decodeWordDigits wordDigits =
             )
 
 
-layouts : Array (List Int)
-layouts =
+shapeLength : WordShape -> Int
+shapeLength shape =
+    case shape of
+        Short ->
+            2
+
+        Medium ->
+            3
+
+        Long ->
+            4
+
+
+shapeLayouts : Array (List WordShape)
+shapeLayouts =
     let
         enumerate remaining slots =
             if remaining == 0 then
@@ -185,9 +230,43 @@ layouts =
                 []
 
             else
-                List.concatMap (\length -> List.map ((::) length) (enumerate (remaining - length) (slots - 1))) [ 2, 3, 4 ]
+                List.concatMap (\shape -> List.map ((::) shape) (enumerate (remaining - shapeLength shape) (slots - 1))) [ Short, Medium, Long ]
     in
     Array.fromList (enumerate 10 4)
+
+
+layouts : Array (List Int)
+layouts =
+    Array.map (List.map shapeLength) shapeLayouts
+
+
+planWords : PhraseLength -> MiddlePosition -> List WordShape -> List WordPlan
+planWords phraseLength middlePosition shapes =
+    let
+        width =
+            case ( phraseLength, middlePosition ) of
+                ( FourWords, _ ) ->
+                    FourBits
+
+                ( ThreeWords, FirstMiddle ) ->
+                    SixBits
+
+                ( ThreeWords, LaterMiddle ) ->
+                    FiveBits
+    in
+    case shapes of
+        [] ->
+            []
+
+        Short :: rest ->
+            ShortWord :: planWords phraseLength middlePosition rest
+
+        Medium :: rest ->
+            MediumWord width :: planWords phraseLength LaterMiddle rest
+
+        Long :: rest ->
+            LongWord width (if phraseLength == ThreeWords then FiveBits else FourBits)
+                :: planWords phraseLength LaterMiddle rest
 
 
 middleWidths : List Int -> List Int
@@ -200,13 +279,10 @@ middleWidths layout =
 
 
 renderWords : Tables -> PhraseRenderState -> Result String String
-renderWords tables { layout, remainingWidths, remainingBits, wordsReversed } =
+renderWords tables { layout, remainingBits, wordsReversed } =
     case layout of
         [] ->
-            if not (List.isEmpty remainingWidths) then
-                Err ("unused middle widths: " ++ String.fromInt (List.length remainingWidths))
-
-            else if remainingBits.offset < 64 then
+            if remainingBits.offset < 64 then
                 Err ("incomplete bits: " ++ String.fromInt remainingBits.offset ++ " of 64")
 
             else if remainingBits.offset > 64 then
@@ -215,19 +291,17 @@ renderWords tables { layout, remainingWidths, remainingBits, wordsReversed } =
             else
                 Ok (String.join " " (List.reverse wordsReversed))
 
-        length :: rest ->
+        wordPlan :: rest ->
             Bits.read 8 remainingBits
                 |> andThen
                     (\read ->
-                        Array.get read.value tables.beginnings
+                        ModelLoader.beginning read.value tables
                             |> fromMaybe ("missing beginning for digit " ++ String.fromInt read.value)
                             |> andThen
-                                (\token ->
-                                    renderSuffix tables
-                                        { previousToken = token
-                                        , middlesRemaining = length - 2
+                                (\beginning ->
+                                    renderSuffix
+                                        { plan = suffixPlan wordPlan beginning
                                         , prefix = ""
-                                        , remainingWidths = remainingWidths
                                         , remainingBits = read.remainingBits
                                         }
                                 )
@@ -235,7 +309,6 @@ renderWords tables { layout, remainingWidths, remainingBits, wordsReversed } =
                                 (\rendered ->
                                     renderWords tables
                                         { layout = rest
-                                        , remainingWidths = rendered.remainingWidths
                                         , remainingBits = rendered.remainingBits
                                         , wordsReversed = rendered.word :: wordsReversed
                                         }
@@ -243,56 +316,95 @@ renderWords tables { layout, remainingWidths, remainingBits, wordsReversed } =
                     )
 
 
-renderSuffix : Tables -> SuffixRenderState -> Result String RenderedWord
-renderSuffix tables { previousToken, middlesRemaining, remainingWidths, remainingBits, prefix } =
-    Result.map2 Tuple.pair
-        (Array.get previousToken tables.tokens |> fromMaybe ("missing token " ++ String.fromInt previousToken))
-        (Dict.get previousToken tables.contextRows |> fromMaybe ("missing context for token " ++ String.fromInt previousToken))
+suffixPlan : WordPlan -> ModelLoader.Beginning -> SuffixPlan
+suffixPlan word beginning =
+    case word of
+        ShortWord ->
+            EndBeginning beginning
+
+        MediumWord width ->
+            FirstOfOne beginning width
+
+        LongWord first second ->
+            FirstOfTwo beginning first second
+
+renderSuffix : SuffixRenderState -> Result String RenderedWord
+renderSuffix state =
+    case state.plan of
+        EndBeginning beginning ->
+            renderEnding (ModelLoader.beginningText beginning) (\digit -> ModelLoader.beginningEnding digit beginning) state
+
+        FirstOfOne beginning width ->
+            renderMiddle width (ModelLoader.beginningText beginning)
+                (\digit -> ModelLoader.firstMiddle digit beginning |> Maybe.map EndMiddle)
+                state
+
+        FirstOfTwo beginning first second ->
+            renderMiddle first (ModelLoader.beginningText beginning)
+                (\digit -> ModelLoader.firstMiddle digit beginning |> Maybe.map (\middle -> SecondOfTwo middle second))
+                state
+
+        EndMiddle middle ->
+            renderEnding (ModelLoader.middleText middle) (\digit -> ModelLoader.middleEnding digit middle) state
+
+        SecondOfTwo middle width ->
+            renderMiddle width (ModelLoader.middleText middle)
+                (\digit -> ModelLoader.secondMiddle digit middle |> Maybe.map EndLast)
+                state
+
+        EndLast last ->
+            renderEnding (ModelLoader.lastText last) (\digit -> ModelLoader.lastEnding digit last) state
+
+
+renderMiddle : MiddleWidth -> String -> (Int -> Maybe SuffixPlan) -> SuffixRenderState -> Result String RenderedWord
+renderMiddle width token choose state =
+    Bits.read (widthBits width) state.remainingBits
         |> andThen
-            (\( text, context ) ->
-                case ( middlesRemaining, remainingWidths ) of
-                    ( 0, _ ) ->
-                        Bits.read 5 remainingBits
-                            |> andThen
-                                (\read ->
-                                    Array.get context tables.endingRows
-                                        |> fromMaybe ("missing ending row " ++ String.fromInt context)
-                                        |> andThen (\row -> Array.get read.value row |> fromMaybe ("missing ending digit " ++ String.fromInt read.value ++ " in row " ++ String.fromInt context))
-                                        |> andThen (\token -> Array.get token tables.tokens |> fromMaybe ("missing ending token " ++ String.fromInt token))
-                                        |> Result.map
-                                            (\ending ->
-                                                { word = prefix ++ text ++ ending
-                                                , remainingWidths = remainingWidths
-                                                , remainingBits = read.remainingBits
-                                                }
-                                            )
-                                )
-
-                    ( _, width :: rest ) ->
-                        Bits.read width remainingBits
-                            |> andThen
-                                (\read ->
-                                    Array.get context tables.middleRows
-                                        |> fromMaybe ("missing middle row " ++ String.fromInt context)
-                                        |> andThen (\row -> Array.get read.value row |> fromMaybe ("missing middle digit " ++ String.fromInt read.value ++ " in row " ++ String.fromInt context))
-                                        |> andThen
-                                            (\token ->
-                                                renderSuffix tables
-                                                    { previousToken = token
-                                                    , middlesRemaining = middlesRemaining - 1
-                                                    , prefix = prefix ++ text
-                                                    , remainingWidths = rest
-                                                    , remainingBits = read.remainingBits
-                                                    }
-                                            )
-                                )
-
-                    ( _, [] ) ->
-                        Err ("missing middle width after token " ++ String.fromInt previousToken)
+            (\read ->
+                choose read.value
+                    |> fromMaybe ("invalid middle digit: " ++ String.fromInt read.value)
+                    |> andThen
+                        (\plan ->
+                            renderSuffix
+                                { state
+                                    | plan = plan
+                                    , prefix = state.prefix ++ token
+                                    , remainingBits = read.remainingBits
+                                }
+                        )
             )
 
 
-parseWord : Tables -> String -> Maybe (List Int)
+widthBits : MiddleWidth -> Int
+widthBits width =
+    case width of
+        FourBits ->
+            4
+
+        FiveBits ->
+            5
+
+        SixBits ->
+            6
+
+
+renderEnding : String -> (Int -> Maybe String) -> SuffixRenderState -> Result String RenderedWord
+renderEnding token choose state =
+    Bits.read 5 state.remainingBits
+        |> andThen
+            (\read ->
+                choose read.value
+                    |> fromMaybe ("invalid ending digit: " ++ String.fromInt read.value)
+                    |> Result.map
+                        (\ending ->
+                            { word = state.prefix ++ token ++ ending
+                            , remainingBits = read.remainingBits
+                            }
+                        )
+            )
+
+
+parseWord : ModelLoader.DecodingTables -> String -> Maybe (List Int)
 parseWord tables word =
     matchToken tables.tokens tables.beginnings word
         |> Maybe.andThen
@@ -306,7 +418,7 @@ parseWord tables word =
             )
 
 
-parseSuffix : Tables -> SuffixParseState -> Maybe (List Int)
+parseSuffix : ModelLoader.DecodingTables -> SuffixParseState -> Maybe (List Int)
 parseSuffix tables { previousToken, remainingText, middlesRemaining, digitsReversed } =
     Dict.get previousToken tables.contextRows
         |> Maybe.andThen

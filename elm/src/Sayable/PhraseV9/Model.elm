@@ -1,17 +1,22 @@
-module Sayable.PhraseV9.Model exposing (ModelError, Tables, load)
+module Sayable.PhraseV9.Model exposing (Beginning, DecodingTables, Last, Middle, ModelError, Tables, beginning, beginningEnding, beginningText, decoding, firstMiddle, lastEnding, lastText, load, middleEnding, middleText, secondMiddle)
 
 import Array exposing (Array)
 import Bitwise
 import Bytes exposing (Bytes)
 import Bytes.Decode as Decode exposing (Decoder)
 import Dict exposing (Dict)
+import Result exposing (andThen, fromMaybe)
 
 
 type alias ModelError =
     String
 
 
-type alias Tables =
+type Tables
+    = Tables { decode : DecodingTables, render : Graph }
+
+
+type alias DecodingTables =
     { tokens : Array String
     , beginnings : Array Int
     , middleRows : Array (Array Int)
@@ -200,13 +205,30 @@ build { prefix, middleHighBits, endingBytes } =
                             Err ("Invalid context row " ++ String.fromInt row ++ ": tokens are not prefix-free")
 
                         Nothing ->
-                            Ok
+                            let
+                                contextRows =
+                                    Array.toList beginnings ++ List.range 512 1023 |> List.indexedMap (\i token -> ( token, i )) |> Dict.fromList
+                            in
+                            compileRender
                                 { tokens = tokens
                                 , beginnings = beginnings
                                 , middleRows = middleRows
                                 , endingRows = endingRows
-                                , contextRows = Array.toList beginnings ++ List.range 512 1023 |> List.indexedMap (\i token -> ( token, i )) |> Dict.fromList
+                                , contextRows = contextRows
                                 }
+                                |> Result.map
+                                    (\render ->
+                                        Tables
+                                            { decode =
+                                                { tokens = tokens
+                                                , beginnings = beginnings
+                                                , middleRows = middleRows
+                                                , endingRows = endingRows
+                                                , contextRows = contextRows
+                                                }
+                                            , render = render
+                                            }
+                                    )
 
 
 strictlyIncreasing : List Int -> Bool
@@ -231,3 +253,158 @@ prefixFree tokens ids =
                     True
     in
     ids |> List.filterMap (\i -> Array.get i tokens) |> List.sort |> check
+
+
+type Beginning
+    = Beginning First
+
+
+type Middle
+    = Middle Next
+
+
+type Last
+    = Last Leaf
+
+type Graph
+    = Graph (Array First)
+
+
+type alias Leaf =
+    { text : String, endings : Array String }
+
+
+type alias Next =
+    { leaf : Leaf, middles : Array Leaf }
+
+
+type alias First =
+    { leaf : Leaf, middles : Array Next }
+
+
+type alias Source =
+    { tokens : Array String
+    , beginnings : Array Int
+    , middleRows : Array (Array Int)
+    , endingRows : Array (Array Int)
+    , contextRows : Dict Int Int
+    }
+
+
+compileRender : Source -> Result String Graph
+compileRender source =
+    let
+        leaf token =
+            Result.map2 Tuple.pair
+                (Array.get token source.tokens |> fromMaybe ("missing token " ++ String.fromInt token))
+                (Dict.get token source.contextRows |> fromMaybe ("missing context for token " ++ String.fromInt token))
+                |> andThen
+                    (\( tokenText, context ) ->
+                        renderRow 32 context source.endingRows
+                            |> andThen (traverse (\id -> Array.get id source.tokens |> fromMaybe ("missing ending token " ++ String.fromInt id)))
+                            |> Result.map (\endings -> { text = tokenText, endings = Array.fromList endings })
+                    )
+
+        choices context available =
+            renderRow 64 context source.middleRows
+                |> andThen (traverse (\id -> Array.get (id - 512) available |> fromMaybe ("invalid middle token " ++ String.fromInt id)))
+                |> Result.map Array.fromList
+
+        next leaves token =
+            Result.map2 Tuple.pair
+                (Array.get (token - 512) leaves |> fromMaybe ("invalid middle token " ++ String.fromInt token))
+                (Dict.get token source.contextRows |> fromMaybe ("missing context for token " ++ String.fromInt token))
+                |> andThen (\( tokenLeaf, context ) -> choices context leaves |> Result.map (\middles -> { leaf = tokenLeaf, middles = middles }))
+
+        first nexts token =
+            Result.map2 Tuple.pair
+                (leaf token)
+                (Dict.get token source.contextRows |> fromMaybe ("missing context for token " ++ String.fromInt token))
+                |> andThen (\( tokenLeaf, context ) -> choices context nexts |> Result.map (\middles -> { leaf = tokenLeaf, middles = middles }))
+    in
+    if Array.length source.beginnings /= 256 then
+        Err "Invalid beginning row length"
+
+    else
+        traverse leaf (List.range 512 1023)
+            |> Result.map Array.fromList
+            |> andThen
+                (\leaves ->
+                    traverse (next leaves) (List.range 512 1023)
+                        |> Result.map Array.fromList
+                )
+            |> andThen
+                (\nexts -> traverse (first nexts) (Array.toList source.beginnings))
+            |> Result.map (Graph << Array.fromList)
+
+
+renderRow : Int -> Int -> Array (Array a) -> Result String (List a)
+renderRow expected index rows =
+    Array.get index rows
+        |> fromMaybe ("missing context row " ++ String.fromInt index)
+        |> andThen
+            (\values ->
+                if Array.length values == expected then
+                    Ok (Array.toList values)
+
+                else
+                    Err ("invalid context row length " ++ String.fromInt index)
+            )
+
+
+traverse : (a -> Result x b) -> List a -> Result x (List b)
+traverse f =
+    List.foldr (\item acc -> Result.map2 (::) (f item) acc) (Ok [])
+
+
+
+decoding : Tables -> DecodingTables
+decoding (Tables tables) =
+    tables.decode
+
+
+beginning : Int -> Tables -> Maybe Beginning
+beginning index (Tables tables) =
+    case tables.render of
+        Graph values ->
+            Array.get index values |> Maybe.map Beginning
+
+
+beginningText : Beginning -> String
+beginningText (Beginning first) =
+    first.leaf.text
+
+
+middleText : Middle -> String
+middleText (Middle next) =
+    next.leaf.text
+
+
+lastText : Last -> String
+lastText (Last leaf) =
+    leaf.text
+
+
+beginningEnding : Int -> Beginning -> Maybe String
+beginningEnding index (Beginning first) =
+    Array.get index first.leaf.endings
+
+
+middleEnding : Int -> Middle -> Maybe String
+middleEnding index (Middle next) =
+    Array.get index next.leaf.endings
+
+
+lastEnding : Int -> Last -> Maybe String
+lastEnding index (Last leaf) =
+    Array.get index leaf.endings
+
+
+firstMiddle : Int -> Beginning -> Maybe Middle
+firstMiddle index (Beginning first) =
+    Array.get index first.middles |> Maybe.map Middle
+
+
+secondMiddle : Int -> Middle -> Maybe Last
+secondMiddle index (Middle next) =
+    Array.get index next.middles |> Maybe.map Last
