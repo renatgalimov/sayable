@@ -160,29 +160,28 @@ renderSuffix tables previous middles widths bits prefix =
     Maybe.map2 Tuple.pair (Array.get previous tables.tokens) (Dict.get previous tables.contextRows)
         |> Maybe.andThen
             (\( text, context ) ->
-                if middles == 0 then
-                    let
-                        ( digit, remaining ) =
-                            Bits.read 5 bits
-                    in
-                    Array.get context tables.endingRows
-                        |> Maybe.andThen (Array.get digit)
-                        |> Maybe.andThen (\token -> Array.get token tables.tokens)
-                        |> Maybe.map (\ending -> ( prefix ++ text ++ ending, widths, remaining ))
+                case ( middles, widths ) of
+                    ( 0, _ ) ->
+                        let
+                            ( digit, remaining ) =
+                                Bits.read 5 bits
+                        in
+                        Array.get context tables.endingRows
+                            |> Maybe.andThen (Array.get digit)
+                            |> Maybe.andThen (\token -> Array.get token tables.tokens)
+                            |> Maybe.map (\ending -> ( prefix ++ text ++ ending, widths, remaining ))
 
-                else
-                    case widths of
-                        [] ->
-                            Nothing
+                    ( _, width :: rest ) ->
+                        let
+                            ( digit, remaining ) =
+                                Bits.read width bits
+                        in
+                        Array.get context tables.middleRows
+                            |> Maybe.andThen (Array.get digit)
+                            |> Maybe.andThen (\token -> renderSuffix tables token (middles - 1) rest remaining (prefix ++ text))
 
-                        width :: rest ->
-                            let
-                                ( digit, remaining ) =
-                                    Bits.read width bits
-                            in
-                            Array.get context tables.middleRows
-                                |> Maybe.andThen (Array.get digit)
-                                |> Maybe.andThen (\token -> renderSuffix tables token (middles - 1) rest remaining (prefix ++ text))
+                    ( _, [] ) ->
+                        Nothing
             )
 
 
@@ -197,43 +196,45 @@ parseSuffix tables previous remaining middles digits =
     Dict.get previous tables.contextRows
         |> Maybe.andThen
             (\context ->
-                case Array.get context tables.endingRows |> Maybe.andThen (\row -> matchToken tables.tokens row remaining) of
-                    Just ( digit, _, "" ) ->
+                case ( Array.get context tables.endingRows |> Maybe.andThen (\row -> matchToken tables.tokens row remaining), middles ) of
+                    ( Just ( digit, _, "" ), _ ) ->
                         Just (List.reverse (digit :: digits))
 
-                    Just _ ->
+                    ( Nothing, 0 ) ->
                         Nothing
 
-                    Nothing ->
-                        if middles == 0 then
-                            Nothing
+                    ( Nothing, _ ) ->
+                        Array.get context tables.middleRows
+                            |> Maybe.andThen (\row -> matchToken tables.tokens row remaining)
+                            |> Maybe.andThen (\( digit, token, rest ) -> parseSuffix tables token rest (middles - 1) (digit :: digits))
 
-                        else
-                            Array.get context tables.middleRows
-                                |> Maybe.andThen (\row -> matchToken tables.tokens row remaining)
-                                |> Maybe.andThen (\( digit, token, rest ) -> parseSuffix tables token rest (middles - 1) (digit :: digits))
+                    _ ->
+                        Nothing
             )
 
 
 matchToken : Array String -> Array Int -> String -> Maybe ( Int, Int, String )
 matchToken tokens row remaining =
     let
+        lookupToken token =
+            Array.get token tokens |> Maybe.map (Tuple.pair token)
+
         findPrefix digit =
-            case Array.get digit row of
+            let
+                candidate =
+                    Array.get digit row
+                        |> Maybe.andThen lookupToken
+                        |> Maybe.map (\( token, text ) -> ( token, text, String.startsWith text remaining ))
+            in
+            case candidate of
+                Just ( token, text, True ) ->
+                    Just ( digit, token, String.dropLeft (String.length text) remaining )
+
+                Just ( _, _, False ) ->
+                    findPrefix (digit + 1)
+
                 Nothing ->
                     Nothing
-
-                Just token ->
-                    case Array.get token tokens of
-                        Nothing ->
-                            Nothing
-
-                        Just text ->
-                            if String.startsWith text remaining then
-                                Just ( digit, token, String.dropLeft (String.length text) remaining )
-
-                            else
-                                findPrefix (digit + 1)
     in
     findPrefix 0
 

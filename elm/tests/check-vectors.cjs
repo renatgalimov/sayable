@@ -22,6 +22,8 @@ fixtures.vectors.push(
     { value_hex: '74adc78af25c61c0', phrase: 'abona soara venya svillunya' },
 );
 fixtures.invalid.push(
+    { case: 'ending_with_trailing_text', phrase: 'maan maan maanx' },
+    { case: 'no_beginning_prefix', phrase: '??? maan maan' },
     { case: 'four_word_second_middle_prefix', phrase: 'maan maan maan matazion' },
     { case: 'three_word_second_middle_prefix', phrase: 'maan matakwara matarege' },
     { case: 'three_word_third_middle_prefix', phrase: 'maan matarege maitepai' },
