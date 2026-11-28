@@ -53,7 +53,6 @@ renderBits tables bits =
 decode : Model -> String -> Result DecodeError String
 decode (Model tables) phrase =
     splitPhrase phrase
-        |> Result.andThen validateWordCount
         |> Result.andThen (parseWords tables)
         |> Result.andThen decodeWordDigits
 
@@ -64,19 +63,18 @@ splitPhrase phrase =
         Err (InvalidPhrase ("too long: " ++ String.fromInt (String.length phrase)))
 
     else
-        Ok (String.split " " phrase)
+        let
+            words =
+                String.split " " phrase
+        in
+        if List.length words > 4 then
+            Err (InvalidPhrase ("too many words: " ++ String.fromInt (List.length words)))
 
+        else if List.length words < 3 then
+            Err (InvalidPhrase ("too few words: " ++ String.fromInt (List.length words)))
 
-validateWordCount : List String -> Result DecodeError (List String)
-validateWordCount words =
-    if List.length words > 4 then
-        Err (InvalidPhrase ("too many words: " ++ String.fromInt (List.length words)))
-
-    else if List.length words < 3 then
-        Err (InvalidPhrase ("too few words: " ++ String.fromInt (List.length words)))
-
-    else
-        Ok words
+        else
+            Ok words
 
 
 parseWords : Tables -> List String -> Result DecodeError (List (List Int))
