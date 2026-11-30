@@ -41,7 +41,7 @@ checkVectors flags =
                 [ ( "numericMaximum"
                   , PhraseV9.fromWords { high = 0xFFFFFFFF, low = 0xFFFFFFFF }
                         |> Result.toMaybe
-                        |> Maybe.andThen (PhraseV9.encode model >> Result.toMaybe)
+                        |> Maybe.map (PhraseV9.encode model)
                         |> Maybe.andThen (PhraseV9.decode model >> Result.toMaybe)
                         |> Maybe.map (PhraseV9.toWords >> encodeWords)
                         |> Maybe.withDefault Encode.null
@@ -99,7 +99,7 @@ checkVector model fixture =
         , ( "phrase"
           , PhraseV9.fromWords fixture.words
                 |> Result.toMaybe
-                |> Maybe.andThen (PhraseV9.encode model >> Result.toMaybe)
+                |> Maybe.map (PhraseV9.encode model)
                 |> Maybe.map Encode.string
                 |> Maybe.withDefault Encode.null
           )

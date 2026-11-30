@@ -1,4 +1,4 @@
-module Sayable.PhraseV9 exposing (DecodeError(..), EncodeError(..), Model, ModelError, UInt64, decode, encode, fromWords, loadModel, toWords)
+module Sayable.PhraseV9 exposing (DecodeError(..), Model, ModelError, UInt64, decode, encode, fromWords, loadModel, toWords)
 
 import Array exposing (Array)
 import Bitwise
@@ -19,10 +19,6 @@ type alias ModelError =
 
 type UInt64
     = UInt64 { high : Int, low : Int }
-
-
-type EncodeError
-    = RenderError String
 
 
 type DecodeError
@@ -67,7 +63,7 @@ type WordPlan
 
 type alias PhraseRenderState =
     { layout : List WordPlan
-    , remainingBits : Bits.Buffer
+    , remainingBits : RenderBits
     , wordsReversed : List String
     }
 
@@ -84,14 +80,18 @@ type SuffixPlan
 type alias SuffixRenderState =
     { plan : SuffixPlan
     , prefix : String
-    , remainingBits : Bits.Buffer
+    , remainingBits : RenderBits
     }
 
 
 type alias RenderedWord =
     { word : String
-    , remainingBits : Bits.Buffer
+    , remainingBits : RenderBits
     }
+
+
+type alias RenderBits =
+    { high : Int, low : Int }
 
 
 type alias SuffixParseState =
@@ -142,28 +142,32 @@ toWords (UInt64 words) =
     words
 
 
-{-| Encodes an unsigned 64-bit integer as a phrase, or reports a rendering error. -}
-encode : Model -> UInt64 -> Result EncodeError String
+{-| Encodes an unsigned 64-bit integer as a phrase. -}
+encode : Model -> UInt64 -> String
 encode (Model tables) (UInt64 words) =
-    renderBits tables (Bits.fromWords words) |> Result.mapError RenderError
+    let
+        layoutDigit =
+            takeDigit 4 words
+
+        layout =
+            selectLayout layoutDigit.value
+    in
+    renderWords tables
+        { layout = planWords (if List.length layout == 3 then ThreeWords else FourWords) FirstMiddle layout
+        , remainingBits = layoutDigit.remainingBits
+        , wordsReversed = []
+        }
 
 
-{-| Reads the low four bits to select a layout and renders the remaining bits as words. -}
-renderBits : Tables -> Bits.Buffer -> Result String String
-renderBits tables bits =
-    Bits.read 4 bits
-        |> Result.map
-            (\{ value, remainingBits } ->
-                let
-                    layout =
-                        selectLayout value
-                in
-                { layout = planWords (if List.length layout == 3 then ThreeWords else FourWords) FirstMiddle layout
-                , remainingBits = remainingBits
-                , wordsReversed = []
-                }
-            )
-        |> andThen (renderWords tables)
+{-| Consume a 4- to 8-bit digit from the low end of the two-word stream. -}
+takeDigit : Int -> RenderBits -> { value : Int, remainingBits : RenderBits }
+takeDigit width bits =
+    { value = Bitwise.and (Bitwise.shiftLeftBy width 1 - 1) bits.low
+    , remainingBits =
+        { high = Bitwise.shiftRightZfBy width bits.high
+        , low = Bitwise.or (Bitwise.shiftRightZfBy width bits.low) (Bitwise.shiftLeftBy (32 - width) bits.high)
+        }
+    }
 
 
 {-| Decodes a three- or four-word phrase to an unsigned 64-bit integer, rejecting invalid phrases. -}
@@ -354,40 +358,30 @@ middleWidths layout =
         [ 4, 4 ]
 
 
-{-| Renders each planned word from the bit buffer and joins them once exactly 64 bits are consumed. -}
-renderWords : Tables -> PhraseRenderState -> Result String String
+{-| Render each planned word and join them in layout order. -}
+renderWords : Tables -> PhraseRenderState -> String
 renderWords tables { layout, remainingBits, wordsReversed } =
     case layout of
         [] ->
-            if not (Bits.isFull remainingBits) then
-                Err ("incomplete bits: " ++ String.fromInt (Bits.offset remainingBits) ++ " of 64")
-
-            else
-                Ok (String.join " " (List.reverse wordsReversed))
+            String.join " " (List.reverse wordsReversed)
 
         wordPlan :: rest ->
-            Bits.read 8 remainingBits
-                |> andThen
-                    (\read ->
-                        ModelLoader.beginning read.value tables
-                            |> fromMaybe ("missing beginning for digit " ++ String.fromInt read.value)
-                            |> Result.map
-                                (\beginning ->
-                                    { plan = suffixPlan wordPlan beginning
-                                    , prefix = ""
-                                    , remainingBits = read.remainingBits
-                                    }
-                                )
-                    )
-                |> andThen renderSuffix
-                |> andThen
-                    (\rendered ->
-                        renderWords tables
-                            { layout = rest
-                            , remainingBits = rendered.remainingBits
-                            , wordsReversed = rendered.word :: wordsReversed
-                            }
-                    )
+            let
+                beginningDigit =
+                    takeDigit 8 remainingBits
+
+                rendered =
+                    renderSuffix
+                        { plan = suffixPlan wordPlan (ModelLoader.beginning beginningDigit.value tables)
+                        , prefix = ""
+                        , remainingBits = beginningDigit.remainingBits
+                        }
+            in
+            renderWords tables
+                { layout = rest
+                , remainingBits = rendered.remainingBits
+                , wordsReversed = rendered.word :: wordsReversed
+                }
 
 
 {-| Chooses whether a beginning is followed by an ending, one middle, or two middles. -}
@@ -404,7 +398,7 @@ suffixPlan word beginning =
             FirstOfTwo beginning first second
 
 {-| Advances the suffix plan through middle tokens to an ending, carrying the prefix and remaining bits. -}
-renderSuffix : SuffixRenderState -> Result String RenderedWord
+renderSuffix : SuffixRenderState -> RenderedWord
 renderSuffix state =
     case state.plan of
         EndBeginning beginning ->
@@ -412,12 +406,12 @@ renderSuffix state =
 
         FirstOfOne beginning width ->
             renderMiddle width (ModelLoader.beginningText beginning)
-                (\digit -> ModelLoader.firstMiddle digit beginning |> Maybe.map EndMiddle)
+                (\digit -> EndMiddle (ModelLoader.firstMiddle digit beginning))
                 state
 
         FirstOfTwo beginning first second ->
             renderMiddle first (ModelLoader.beginningText beginning)
-                (\digit -> ModelLoader.firstMiddle digit beginning |> Maybe.map (\middle -> SecondOfTwo middle second))
+                (\digit -> SecondOfTwo (ModelLoader.firstMiddle digit beginning) second)
                 state
 
         EndMiddle middle ->
@@ -425,7 +419,7 @@ renderSuffix state =
 
         SecondOfTwo middle width ->
             renderMiddle width (ModelLoader.middleText middle)
-                (\digit -> ModelLoader.secondMiddle digit middle |> Maybe.map EndLast)
+                (\digit -> EndLast (ModelLoader.secondMiddle digit middle))
                 state
 
         EndLast last ->
@@ -433,23 +427,17 @@ renderSuffix state =
 
 
 {-| Reads a middle digit, appends the current token, and continues with the selected suffix plan. -}
-renderMiddle : MiddleWidth -> String -> (Int -> Maybe SuffixPlan) -> SuffixRenderState -> Result String RenderedWord
+renderMiddle : MiddleWidth -> String -> (Int -> SuffixPlan) -> SuffixRenderState -> RenderedWord
 renderMiddle width token choose state =
-    Bits.read (widthBits width) state.remainingBits
-        |> andThen
-            (\read ->
-                choose read.value
-                    |> fromMaybe ("invalid middle digit: " ++ String.fromInt read.value)
-                    |> Result.map
-                        (\plan ->
-                            { state
-                                | plan = plan
-                                , prefix = state.prefix ++ token
-                                , remainingBits = read.remainingBits
-                            }
-                        )
-            )
-        |> andThen renderSuffix
+    let
+        digit =
+            takeDigit (widthBits width) state.remainingBits
+    in
+    renderSuffix
+        { plan = choose digit.value
+        , prefix = state.prefix ++ token
+        , remainingBits = digit.remainingBits
+        }
 
 
 {-| Converts a middle-token width to its bit count. -}
@@ -466,21 +454,16 @@ widthBits width =
             6
 
 
-{-| Reads a five-bit ending digit and completes the word, or reports an invalid digit. -}
-renderEnding : String -> (Int -> Maybe String) -> SuffixRenderState -> Result String RenderedWord
+{-| Read a five-bit ending digit and complete the word. -}
+renderEnding : String -> (Int -> String) -> SuffixRenderState -> RenderedWord
 renderEnding token choose state =
-    Bits.read 5 state.remainingBits
-        |> andThen
-            (\read ->
-                choose read.value
-                    |> fromMaybe ("invalid ending digit: " ++ String.fromInt read.value)
-                    |> Result.map
-                        (\ending ->
-                            { word = state.prefix ++ token ++ ending
-                            , remainingBits = read.remainingBits
-                            }
-                        )
-            )
+    let
+        digit =
+            takeDigit 5 state.remainingBits
+    in
+    { word = state.prefix ++ token ++ choose digit.value
+    , remainingBits = digit.remainingBits
+    }
 
 
 {-| Matches a beginning and parses the rest of a word into its token digits. -}

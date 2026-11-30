@@ -38,7 +38,7 @@ main =
                         Just loaded ->
                             List.foldl
                                 (\value total ->
-                                    case PhraseV9.fromWords value |> Result.toMaybe |> Maybe.andThen (PhraseV9.encode loaded >> Result.toMaybe) of
+                                    case PhraseV9.fromWords value |> Result.toMaybe |> Maybe.map (PhraseV9.encode loaded) of
                                         Just phrase ->
                                             total + String.length phrase
 

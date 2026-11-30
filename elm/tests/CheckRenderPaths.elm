@@ -35,7 +35,7 @@ check flags =
                         (\vector ->
                             case PhraseV9.fromWords vector.words of
                                 Ok value ->
-                                    PhraseV9.encode model value /= Ok vector.phrase || PhraseV9.decode model vector.phrase /= Ok value
+                                    PhraseV9.encode model value /= vector.phrase || PhraseV9.decode model vector.phrase /= Ok value
 
                                 Err _ ->
                                     True

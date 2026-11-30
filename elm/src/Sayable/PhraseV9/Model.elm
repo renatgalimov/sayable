@@ -317,19 +317,24 @@ type Last
     = Last Leaf
 
 type Graph
-    = Graph (Array First)
+    = Graph (Choices First)
+
+
+type Choices choice
+    = Choice choice
+    | Branch Int (Choices choice) (Choices choice)
 
 
 type alias Leaf =
-    { text : String, endings : Array String }
+    { text : String, endings : Choices String }
 
 
 type alias Next =
-    { leaf : Leaf, middles : Array Leaf }
+    { leaf : Leaf, middles : Choices Leaf }
 
 
 type alias First =
-    { leaf : Leaf, middles : Array Next }
+    { leaf : Leaf, middles : Choices Next }
 
 
 type alias Source =
@@ -362,13 +367,14 @@ compileRender source =
                     (\( text, context ) ->
                         renderRow 32 context source.endingRows
                             |> andThen (traverse tokenText)
-                            |> Result.map (\endings -> { text = text, endings = Array.fromList endings })
+                            |> andThen (buildChoices "endings" 32)
+                            |> Result.map (\endings -> { text = text, endings = endings })
                     )
 
         choices count token available =
             middleChoices count token
                 |> andThen (traverse (\id -> Dict.get id available |> fromMaybe ("invalid middle token " ++ String.fromInt id)))
-                |> Result.map Array.fromList
+                |> andThen (buildChoices "middles" count)
 
         next leaves token =
             Dict.get token leaves
@@ -432,7 +438,43 @@ compileRender source =
                         |> Result.map Dict.fromList
                 )
             |> andThen (\nexts -> traverse (first nexts) (Array.toList source.beginnings))
-            |> Result.map (Graph << Array.fromList)
+            |> andThen (buildChoices "beginnings" 256)
+            |> Result.map Graph
+
+
+{-| Build a complete binary choice tree from a power-of-two number of entries. -}
+buildChoices : String -> Int -> List choice -> Result String (Choices choice)
+buildChoices row width choices =
+    case ( width, choices ) of
+        ( 1, [ choice ] ) ->
+            Ok (Choice choice)
+
+        ( 1, _ ) ->
+            Err ("Invalid " ++ row ++ " choice count")
+
+        _ ->
+            let
+                half =
+                    width // 2
+            in
+            Result.map2 (Branch half)
+                (buildChoices row half (List.take half choices))
+                (buildChoices row half (List.drop half choices))
+
+
+{-| Select a leaf by following the digit bits from most to least significant. -}
+selectChoice : Int -> Choices choice -> choice
+selectChoice digit choices =
+    case choices of
+        Choice choice ->
+            choice
+
+        Branch mask zero one ->
+            if Bitwise.and mask digit == 0 then
+                selectChoice digit zero
+
+            else
+                selectChoice digit one
 
 
 {-| Return a context row as a list, or an error if it is missing or has the wrong length. -}
@@ -463,12 +505,12 @@ decoding (Tables tables) =
     tables.decode
 
 
-{-| Select a beginning by index, or return Nothing if the index is out of range. -}
-beginning : Int -> Tables -> Maybe Beginning
+{-| Select a beginning using the low eight bits of the digit. -}
+beginning : Int -> Tables -> Beginning
 beginning index (Tables tables) =
     case tables.render of
         Graph values ->
-            Array.get index values |> Maybe.map Beginning
+            Beginning (selectChoice index values)
 
 
 {-| Return the text of a beginning token. -}
@@ -489,31 +531,31 @@ lastText (Last leaf) =
     leaf.text
 
 
-{-| Select an ending after a beginning, or return Nothing if the index is out of range. -}
-beginningEnding : Int -> Beginning -> Maybe String
+{-| Select an ending after a beginning using the low five bits. -}
+beginningEnding : Int -> Beginning -> String
 beginningEnding index (Beginning first) =
-    Array.get index first.leaf.endings
+    selectChoice index first.leaf.endings
 
 
-{-| Select an ending after a first middle, or return Nothing if the index is out of range. -}
-middleEnding : Int -> Middle -> Maybe String
+{-| Select an ending after a first middle using the low five bits. -}
+middleEnding : Int -> Middle -> String
 middleEnding index (Middle next) =
-    Array.get index next.leaf.endings
+    selectChoice index next.leaf.endings
 
 
-{-| Select an ending after a second middle, or return Nothing if the index is out of range. -}
-lastEnding : Int -> Last -> Maybe String
+{-| Select an ending after a second middle using the low five bits. -}
+lastEnding : Int -> Last -> String
 lastEnding index (Last leaf) =
-    Array.get index leaf.endings
+    selectChoice index leaf.endings
 
 
-{-| Select a first middle after a beginning, or return Nothing if the index is out of range. -}
-firstMiddle : Int -> Beginning -> Maybe Middle
+{-| Select a first middle after a beginning using the low six bits. -}
+firstMiddle : Int -> Beginning -> Middle
 firstMiddle index (Beginning first) =
-    Array.get index first.middles |> Maybe.map Middle
+    Middle (selectChoice index first.middles)
 
 
-{-| Select a second middle after a first middle, or return Nothing if the index is out of range. -}
-secondMiddle : Int -> Middle -> Maybe Last
+{-| Select a second middle after a first middle using the low five bits. -}
+secondMiddle : Int -> Middle -> Last
 secondMiddle index (Middle next) =
-    Array.get index next.middles |> Maybe.map Last
+    Last (selectChoice index next.middles)

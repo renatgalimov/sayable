@@ -33,21 +33,26 @@ check flags =
     in
     case ( zero, ( load flags.first, load flags.ending, load flags.middle ) ) of
         ( Ok value, ( Ok first, Ok ending, Ok middle ) ) ->
-            case ( PhraseV9.encode first value, PhraseV9.encode ending value, PhraseV9.encode middle value ) of
-                ( Ok firstPhrase, Ok endingPhrase, Ok middlePhrase ) ->
-                    Encode.object
-                        [ ( "first", Encode.string firstPhrase )
-                        , ( "ending", Encode.string endingPhrase )
-                        , ( "middle", Encode.string middlePhrase )
-                        , ( "firstAgain", Encode.bool (PhraseV9.encode first value == Ok firstPhrase) )
-                        , ( "endingAgain", Encode.bool (PhraseV9.encode ending value == Ok endingPhrase) )
-                        , ( "firstDecodes", Encode.bool (PhraseV9.decode first firstPhrase == Ok value) )
-                        , ( "endingDecodes", Encode.bool (PhraseV9.decode ending endingPhrase == Ok value) )
-                        , ( "middleDecodes", Encode.bool (PhraseV9.decode middle middlePhrase == Ok value) )
-                        ]
+            let
+                firstPhrase =
+                    PhraseV9.encode first value
 
-                _ ->
-                    Encode.string "encode failed"
+                endingPhrase =
+                    PhraseV9.encode ending value
+
+                middlePhrase =
+                    PhraseV9.encode middle value
+            in
+            Encode.object
+                [ ( "first", Encode.string firstPhrase )
+                , ( "ending", Encode.string endingPhrase )
+                , ( "middle", Encode.string middlePhrase )
+                , ( "firstAgain", Encode.bool (PhraseV9.encode first value == firstPhrase) )
+                , ( "endingAgain", Encode.bool (PhraseV9.encode ending value == endingPhrase) )
+                , ( "firstDecodes", Encode.bool (PhraseV9.decode first firstPhrase == Ok value) )
+                , ( "endingDecodes", Encode.bool (PhraseV9.decode ending endingPhrase == Ok value) )
+                , ( "middleDecodes", Encode.bool (PhraseV9.decode middle middlePhrase == Ok value) )
+                ]
 
         _ ->
             Encode.string "load failed"

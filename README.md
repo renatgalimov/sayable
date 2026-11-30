@@ -41,7 +41,7 @@ The compiler fails when it cannot construct or validate the tables; it must run 
 ```elm
 PhraseV9.fromWords { high = 0xDEAD, low = 0xBEEFCAFE }
     |> Result.toMaybe
-    |> Maybe.andThen (PhraseV9.encode model >> Result.toMaybe)
+    |> Maybe.map (PhraseV9.encode model)
 -- Just "bleviolo ugcino batara"
 
 PhraseV9.decode model "bleviolo ugcino batara" |> Result.map PhraseV9.toWords
