@@ -9,6 +9,10 @@ type alias Buffer =
     { octets : Array Int, offset : Int }
 
 
+type ValidatedBitRange
+    = ValidatedBitRange { width : Int, buffer : Buffer }
+
+
 type alias ReadBits =
     { value : Int
     , remainingBits : Buffer
@@ -43,9 +47,9 @@ isFull buffer =
     buffer.offset == 64
 
 
-{-| Reject invalid buffers, widths outside 0..53, or operations exceeding the 64-bit capacity. -}
-validate : Int -> Buffer -> Result String ()
-validate width buffer =
+{-| Return the bit range only if its width fits the buffer and both are valid. -}
+validateBitRange : Int -> Buffer -> Result String ValidatedBitRange
+validateBitRange width buffer =
     let
         details =
             "at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: "
@@ -67,16 +71,16 @@ validate width buffer =
         Err (details ++ "exceeds capacity")
 
     else
-        Ok ()
+        Ok (ValidatedBitRange { width = width, buffer = buffer })
 
 
 {-| Read up to 53 bits least-significant bit first and advance the offset by width, or return an error. -}
 read : Int -> Buffer -> Result String ReadBits
-read width buffer =
-    validate width buffer
+read requestedWidth uncheckedBuffer =
+    validateBitRange requestedWidth uncheckedBuffer
         |> Result.mapError (\reason -> "read " ++ reason)
         |> Result.map
-            (\_ ->
+            (\(ValidatedBitRange { width, buffer }) ->
                 let
                     bit index =
                         let
@@ -93,13 +97,13 @@ read width buffer =
 
 {-| Write up to 53 bits least-significant bit first and advance the offset by width, or reject invalid input. -}
 write : BitField -> Buffer -> Result String Buffer
-write { width, value } buffer =
-    validate width buffer
+write field uncheckedBuffer =
+    validateBitRange field.width uncheckedBuffer
         |> Result.mapError (\reason -> "write " ++ reason)
         |> andThen
-            (\_ ->
-                if value < 0 || value >= 2 ^ width then
-                    Err ("write at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: invalid value " ++ String.fromInt value)
+            (\(ValidatedBitRange { width, buffer }) ->
+                if field.value < 0 || field.value >= 2 ^ width then
+                    Err ("write at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: invalid value " ++ String.fromInt field.value)
 
                 else
                     let
@@ -110,7 +114,7 @@ write { width, value } buffer =
                                 byte = Array.get byteIndex octets |> Maybe.withDefault 0
                                 place = 2 ^ modBy 8 position
                                 old = modBy 2 (byte // place)
-                                bit = modBy 2 (value // (2 ^ index))
+                                bit = modBy 2 (field.value // (2 ^ index))
                             in
                             Array.set byteIndex (byte + (bit - old) * place) octets
                     in
