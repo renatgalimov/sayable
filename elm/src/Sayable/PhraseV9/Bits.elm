@@ -94,38 +94,43 @@ read requestedWidth ((Buffer bufferState) as buffer) =
             )
 
 
+{-| Return the range if the field value fits its width. -}
+checkFieldValue : Int -> BitRange -> Result String BitRange
+checkFieldValue value range =
+    let
+        width =
+            range.endExclusive - range.start
+    in
+    if value < 0 || value >= 2 ^ width then
+        Err ("at offset " ++ String.fromInt range.start ++ " with width " ++ String.fromInt width ++ " and capacity 64: invalid value " ++ String.fromInt value)
+
+    else
+        Ok range
+
+
 {-| Write up to 53 bits least-significant bit first and advance the offset by width, or reject invalid input. -}
 write : BitField -> Buffer -> Result String Buffer
 write field ((Buffer bufferState) as buffer) =
     checkBitRange field.width buffer
+        |> andThen (checkFieldValue field.value)
         |> Result.mapError (\reason -> "write " ++ reason)
-        |> andThen
+        |> Result.map
             (\range ->
                 let
-                    width =
-                        range.endExclusive - range.start
+                    put position octets =
+                        let
+                            byteIndex = position // 8
+                            byte = Array.get byteIndex octets |> Maybe.withDefault 0
+                            place = 2 ^ modBy 8 position
+                            old = modBy 2 (byte // place)
+                            bit = modBy 2 (field.value // (2 ^ (position - range.start)))
+                        in
+                        Array.set byteIndex (byte + (bit - old) * place) octets
                 in
-                if field.value < 0 || field.value >= 2 ^ width then
-                    Err ("write at offset " ++ String.fromInt range.start ++ " with width " ++ String.fromInt width ++ " and capacity 64: invalid value " ++ String.fromInt field.value)
-
-                else
-                    let
-                        put position octets =
-                            let
-                                byteIndex = position // 8
-                                byte = Array.get byteIndex octets |> Maybe.withDefault 0
-                                place = 2 ^ modBy 8 position
-                                old = modBy 2 (byte // place)
-                                bit = modBy 2 (field.value // (2 ^ (position - range.start)))
-                            in
-                            Array.set byteIndex (byte + (bit - old) * place) octets
-                    in
-                    Ok
-                        (Buffer
-                            { octets = List.foldl put bufferState.octets (List.range range.start (range.endExclusive - 1))
-                            , offset = range.endExclusive
-                            }
-                        )
+                Buffer
+                    { octets = List.foldl put bufferState.octets (List.range range.start (range.endExclusive - 1))
+                    , offset = range.endExclusive
+                    }
             )
 
 
