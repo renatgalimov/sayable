@@ -29,13 +29,15 @@ type alias DecodingTables =
 type alias ModelHeader =
     { magic : String
     , pairBits : Array Int
+    , finalPairByte : Int
     , tripleCount : Int
     }
 
 
 type alias ModelPrefix =
     { pairBits : Array Int
-    , tripleCodeBytes : Array Int
+    , finalPairByte : Int
+    , tripleCodes : Array Int
     , referenceBytes : Array Int
     , referenceHighBits : Array Int
     , beginningDeltas : Array Int
@@ -46,7 +48,7 @@ type alias ModelPrefix =
 type alias ModelSections =
     { prefix : ModelPrefix
     , middleHighBits : Array Int
-    , endingBytes : Array Int
+    , endingRows : Array (Array Int)
     }
 
 
@@ -57,25 +59,26 @@ load bytes =
         |> Maybe.withDefault (Err "Unable to decode model bytes")
 
 
-{-| Decode the requested number of unsigned bytes into an array. -}
-readArray : Int -> Decoder (Array Int)
-readArray count =
+{-| Decode the requested number of entries into an array. -}
+readArray : Int -> Decoder entry -> Decoder (Array entry)
+readArray count decodeEntry =
     Decode.loop ( count, [] )
         (\( remaining, items ) ->
             if remaining == 0 then
                 Decode.succeed (Decode.Done (Array.fromList (List.reverse items)))
 
             else
-                Decode.map (\item -> Decode.Loop ( remaining - 1, item :: items )) Decode.unsignedInt8
+                Decode.map (\item -> Decode.Loop ( remaining - 1, item :: items )) decodeEntry
         )
 
 
 {-| Decode the model header and then validate and decode its body. -}
 modelDecoder : Int -> Decoder (Result ModelError Tables)
 modelDecoder width =
-    Decode.map3 ModelHeader
+    Decode.map4 ModelHeader
         (Decode.string 10)
-        (readArray 85)
+        (readArray 84 Decode.unsignedInt8)
+        Decode.unsignedInt8
         Decode.unsignedInt8
         |> Decode.andThen (decodeModelBody width)
 
@@ -86,7 +89,7 @@ decodeModelBody width header =
     if header.magic /= "\u{0009}phrase-v9" then
         Decode.succeed (Err "Invalid model header")
 
-    else if Bitwise.and 128 (get 84 header.pairBits) == 0 then
+    else if Bitwise.and 128 header.finalPairByte == 0 then
         Decode.succeed (Err "Invalid sparse model marker")
 
     else if width /= 81504 + 2 * header.tripleCount then
@@ -94,20 +97,21 @@ decodeModelBody width header =
 
     else
         Decode.map5
-            (\tripleCodeBytes referenceBytes referenceHighBits beginningDeltas middleLowBytes ->
+            (\tripleCodes referenceBytes referenceHighBits beginningDeltas middleLowBytes ->
                 { pairBits = header.pairBits
-                , tripleCodeBytes = tripleCodeBytes
+                , finalPairByte = header.finalPairByte
+                , tripleCodes = tripleCodes
                 , referenceBytes = referenceBytes
                 , referenceHighBits = referenceHighBits
                 , beginningDeltas = beginningDeltas
                 , middleLowBytes = middleLowBytes
                 }
             )
-            (readArray (2 * header.tripleCount))
-            (readArray 1024)
-            (readArray 256)
-            (readArray 256)
-            (readArray 49152)
+            (readArray header.tripleCount (Decode.unsignedInt16 Bytes.BE))
+            (readArray 1024 Decode.unsignedInt8)
+            (readArray 256 Decode.unsignedInt8)
+            (readArray 256 Decode.unsignedInt8)
+            (readArray 49152 Decode.unsignedInt8)
             |> Decode.andThen decodeModelRows
 
 
@@ -115,15 +119,16 @@ decodeModelBody width header =
 decodeModelRows : ModelPrefix -> Decoder (Result ModelError Tables)
 decodeModelRows prefix =
     Decode.map2
-        (\middleHighBits endingBytes -> build { prefix = prefix, middleHighBits = middleHighBits, endingBytes = endingBytes })
-        (readArray 6144)
-        (readArray 24576)
+        (\middleHighBits endingRows -> build { prefix = prefix, middleHighBits = middleHighBits, endingRows = endingRows })
+        (readArray 6144 Decode.unsignedInt8)
+        (readArray 768 (readArray 32 (Decode.map ((+) 256) Decode.unsignedInt8)))
 
 
-{-| Return an integer array element, defaulting to zero when the index is absent. -}
-get : Int -> Array Int -> Int
-get index values =
-    Array.get index values |> Maybe.withDefault 0
+{-| Read a required model byte or report its section and index. -}
+requiredByte : String -> Int -> Array Int -> Result ModelError Int
+requiredByte section index bytes =
+    Array.get index bytes
+        |> fromMaybe ("Missing byte in " ++ section ++ " at index " ++ String.fromInt index)
 
 
 {-| Convert a numeric code to a two-letter spelling, or a three-letter spelling for other sizes. -}
@@ -136,40 +141,53 @@ spelling size code =
         String.fromList [ Char.fromCode (97 + code // 676), Char.fromCode (97 + modBy 26 (code // 26)), Char.fromCode (97 + modBy 26 code) ]
 
 
-{-| Validate token pools, references, and prefix-free rows, then build decoding and rendering tables. -}
+{-| Assemble packed model IDs without substituting missing bytes. -}
 build : ModelSections -> Result ModelError Tables
-build { prefix, middleHighBits, endingBytes } =
+build { prefix, middleHighBits, endingRows } =
     let
-        { pairBits, tripleCodeBytes, referenceBytes, referenceHighBits, beginningDeltas, middleLowBytes } =
-            prefix
+        readReference ( index, lowByte ) =
+            requiredByte "token reference high bits" (index // 4) prefix.referenceHighBits
+                |> Result.map (\highByte -> lowByte + 256 * Bitwise.and 3 (Bitwise.shiftRightZfBy (2 * modBy 4 index) highByte))
 
+        readMiddle ( index, lowByte ) =
+            requiredByte "middle high bits" (index // 8) middleHighBits
+                |> Result.map (\highByte -> 512 + lowByte + 256 * Bitwise.and 1 (Bitwise.shiftRightZfBy (modBy 8 index) highByte))
+    in
+    Result.map2 Tuple.pair
+        (traverse readReference (Array.toIndexedList prefix.referenceBytes))
+        (traverse readMiddle (Array.toIndexedList prefix.middleLowBytes))
+        |> andThen (\( references, middles ) -> buildTables prefix references (Array.fromList middles) endingRows)
+
+
+{-| Validate decoded token pools, references, and rows, then build the codec tables. -}
+buildTables : ModelPrefix -> List Int -> Array Int -> Array (Array Int) -> Result ModelError Tables
+buildTables prefix references middles endingRows =
+    let
         pairCodes =
-            List.range 0 675 |> List.filter (\i -> Bitwise.and (get (i // 8) pairBits) (Bitwise.shiftLeftBy (modBy 8 i) 1) /= 0)
+            prefix.pairBits
+                |> Array.push prefix.finalPairByte
+                |> Array.toIndexedList
+                |> List.concatMap
+                    (\( byteIndex, byte ) ->
+                        List.range 0 (if byteIndex == 84 then 3 else 7)
+                            |> List.filter (\bit -> Bitwise.and byte (Bitwise.shiftLeftBy bit 1) /= 0)
+                            |> List.map (\bit -> byteIndex * 8 + bit)
+                    )
 
         tripleCodes =
-            List.range 0 (Array.length tripleCodeBytes // 2 - 1)
-                |> List.map (\i -> 256 * get (2 * i) tripleCodeBytes + get (2 * i + 1) tripleCodeBytes)
+            Array.toList prefix.tripleCodes
 
         pool =
             Array.fromList (List.map (spelling 2) pairCodes ++ List.map (spelling 3) tripleCodes)
 
-        refAt i =
-            get i referenceBytes + 256 * Bitwise.and 3 (Bitwise.shiftRightZfBy (2 * modBy 4 i) (get (i // 4) referenceHighBits))
-
         tokens =
-            Array.initialize 1024 (\i -> Array.get (refAt i) pool)
+            Array.fromList (List.map (\reference -> Array.get reference pool) references)
 
         beginnings =
-            Array.initialize 256 (\i -> modBy 256 (i + get i beginningDeltas))
-
-        middleAt i =
-            512 + get i middleLowBytes + 256 * Bitwise.and 1 (Bitwise.shiftRightZfBy (modBy 8 i) (get (i // 8) middleHighBits))
+            Array.indexedMap (\index delta -> modBy 256 (index + delta)) prefix.beginningDeltas
 
         middleRows =
-            Array.initialize 768 (\row -> Array.initialize 64 (\i -> middleAt (row * 64 + i)))
-
-        endingRows =
-            Array.initialize 768 (\row -> Array.initialize 32 (\i -> 256 + get (row * 32 + i) endingBytes))
+            Array.initialize 768 (\row -> Array.slice (row * 64) ((row + 1) * 64) middles)
 
         validToken ( i, text ) =
             case text of
@@ -179,11 +197,13 @@ build { prefix, middleHighBits, endingBytes } =
                 Just value ->
                     String.length value == 2 || (i >= 256 && i < 512 && String.length value == 3)
 
-        validRow row =
-            prefixFree tokens (Array.toList (Array.get row middleRows |> Maybe.withDefault Array.empty) ++ Array.toList (Array.get row endingRows |> Maybe.withDefault Array.empty))
+        validRows =
+            List.map2 (\middleRow endingRow -> prefixFree tokens (Array.toList middleRow ++ Array.toList endingRow))
+                (Array.toList middleRows)
+                (Array.toList endingRows)
 
         firstInvalidReference =
-            List.range 0 1023 |> List.filter (\i -> refAt i /= 1023 && refAt i >= Array.length pool) |> List.head
+            references |> List.indexedMap Tuple.pair |> List.filter (\( _, reference ) -> reference /= 1023 && reference >= Array.length pool) |> List.head
 
         firstInvalidToken =
             Array.toIndexedList tokens |> List.filter (not << validToken) |> List.head
@@ -192,7 +212,7 @@ build { prefix, middleHighBits, endingBytes } =
         firstInvalidTriple =
             List.filter (\i -> i >= 17576) tripleCodes |> List.head
     in
-    if Bitwise.and 112 (get 84 pairBits) /= 0 then
+    if Bitwise.and 112 prefix.finalPairByte /= 0 then
         Err "Invalid token pool: reserved pair bits are set"
 
     else if not (strictlyIncreasing tripleCodes) then
@@ -203,8 +223,8 @@ build { prefix, middleHighBits, endingBytes } =
             ( Just code, _, _ ) ->
                 Err ("Invalid token pool: triple code " ++ String.fromInt code ++ " is out of range")
 
-            ( _, Just i, _ ) ->
-                Err ("Invalid token reference at index " ++ String.fromInt i ++ ": " ++ String.fromInt (refAt i) ++ " (pool size " ++ String.fromInt (Array.length pool) ++ ")")
+            ( _, Just ( i, reference ), _ ) ->
+                Err ("Invalid token reference at index " ++ String.fromInt i ++ ": " ++ String.fromInt reference ++ " (pool size " ++ String.fromInt (Array.length pool) ++ ")")
 
             ( _, _, Just ( i, _ ) ) ->
                 Err ("Invalid token at index " ++ String.fromInt i ++ ": expected a two-letter token")
@@ -214,8 +234,8 @@ build { prefix, middleHighBits, endingBytes } =
                     Err "Invalid beginnings: tokens are not prefix-free"
 
                 else
-                    case List.range 0 767 |> List.filter (not << validRow) |> List.head of
-                        Just row ->
+                    case validRows |> List.indexedMap Tuple.pair |> List.filter (not << Tuple.second) |> List.head of
+                        Just ( row, _ ) ->
                             Err ("Invalid context row " ++ String.fromInt row ++ ": tokens are not prefix-free")
 
                         Nothing ->
@@ -234,14 +254,14 @@ build { prefix, middleHighBits, endingBytes } =
                                     (\render ->
                                         let
                                             referenced =
-                                                List.range 0 1023 |> List.map refAt |> List.filter ((/=) 1023) |> Set.fromList
+                                                references |> List.filter ((/=) 1023) |> Set.fromList
 
                                             orphan =
-                                                List.range 0 (Array.length pool - 1) |> List.filter (\i -> not (Set.member i referenced)) |> List.head
+                                                Array.toIndexedList pool |> List.filter (\( index, _ ) -> not (Set.member index referenced)) |> List.head
                                         in
                                         case orphan of
-                                            Just i ->
-                                                Err ("Invalid token pool: unreferenced spelling " ++ (Array.get i pool |> Maybe.withDefault ""))
+                                            Just ( _, token ) ->
+                                                Err ("Invalid token pool: unreferenced spelling " ++ token)
 
                                             Nothing ->
                                                 Ok
