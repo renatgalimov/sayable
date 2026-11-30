@@ -13,14 +13,17 @@ try {
   fs.symlinkSync(path.join(project, 'src'), path.join(temp, 'src'));
   fs.mkdirSync(path.join(temp, 'probes'));
   function compile(body) {
-    fs.writeFileSync(path.join(temp, 'probes/Probe.elm'), `module Probe exposing (probe)\nimport Array\nimport Sayable.PhraseV9 as PhraseV9\nimport Sayable.PhraseV9.Model as Model\n${body}\n`);
+    fs.writeFileSync(path.join(temp, 'probes/Probe.elm'), `module Probe exposing (probe)\nimport Array\nimport Sayable.PhraseV9.Bits as Bits\nimport Sayable.PhraseV9 as PhraseV9\nimport Sayable.PhraseV9.Model as Model\n${body}\n`);
     return spawnSync(elm, ['make', 'probes/Probe.elm', '--output=/dev/null'], { cwd: temp, encoding: 'utf8', timeout: 120000 });
   }
   const good = compile('probe : Model.Middle -> Maybe Model.Last\nprobe = Model.secondMiddle 0');
   assert.equal(good.status, 0, good.stderr);
   const numeric = compile('probe : Result String PhraseV9.UInt64\nprobe = PhraseV9.fromWords { high = 0xFFFFFFFF, low = 0xFFFFFFFF }');
   assert.equal(numeric.status, 0, numeric.stderr);
+  const test_write__when_buffer_is_forged__should_reject_it = 'probe = Bits.write { width = 1, value = 0 } { octets = Array.empty, offset = 0 }';
   for (const body of [
+    test_write__when_buffer_is_forged__should_reject_it,
+    'probe = Bits.Buffer { octets = Array.empty, offset = 0 }',
     'probe : Model.Last -> Maybe Model.Last\nprobe = Model.secondMiddle 0',
     'probe : Model.Beginning -> Maybe Model.Last\nprobe = Model.secondMiddle 0',
     'probe : Model.Last -> Maybe Model.Middle\nprobe = Model.firstMiddle 0',
@@ -38,7 +41,7 @@ try {
     assert.notEqual(bad.status, 0, body);
     assert.match(bad.stderr, /TYPE MISMATCH|does not expose|cannot find/i, body + '\n' + bad.stderr);
   }
-  console.log('opaque phase, model and UInt64 compile-negative checks passed');
+  console.log('opaque buffer, phase, model and UInt64 compile-negative checks passed');
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });
 }

@@ -359,11 +359,8 @@ renderWords : Tables -> PhraseRenderState -> Result String String
 renderWords tables { layout, remainingBits, wordsReversed } =
     case layout of
         [] ->
-            if remainingBits.offset < 64 then
-                Err ("incomplete bits: " ++ String.fromInt remainingBits.offset ++ " of 64")
-
-            else if remainingBits.offset > 64 then
-                Err ("excess bits: " ++ String.fromInt remainingBits.offset ++ " of 64")
+            if not (Bits.isFull remainingBits) then
+                Err ("incomplete bits: " ++ String.fromInt (Bits.offset remainingBits) ++ " of 64")
 
             else
                 Ok (String.join " " (List.reverse wordsReversed))
@@ -577,11 +574,8 @@ packWords { wordIndex, wordDigits, remainingWidths, bits } =
             if not (List.isEmpty remainingWidths) then
                 Err ("unused middle widths: " ++ String.fromInt (List.length remainingWidths))
 
-            else if bits.offset < 64 then
-                Err ("incomplete bits: " ++ String.fromInt bits.offset ++ " of 64")
-
-            else if bits.offset > 64 then
-                Err ("excess bits: " ++ String.fromInt bits.offset ++ " of 64")
+            else if not (Bits.isFull bits) then
+                Err ("incomplete bits: " ++ String.fromInt (Bits.offset bits) ++ " of 64")
 
             else
                 Ok bits

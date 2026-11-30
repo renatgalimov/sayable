@@ -1,12 +1,12 @@
-module Sayable.PhraseV9.Bits exposing (BitField, Buffer, ReadBits, empty, fromWords, isFull, read, toWords, write)
+module Sayable.PhraseV9.Bits exposing (BitField, Buffer, ReadBits, empty, fromWords, isFull, offset, read, toWords, write)
 
 import Array exposing (Array)
 import Bitwise
 import Result exposing (andThen)
 
 
-type alias Buffer =
-    { octets : Array Int, offset : Int }
+type Buffer
+    = Buffer { octets : Array Int, offset : Int }
 
 
 type ValidatedBitRange
@@ -28,7 +28,7 @@ type alias BitField =
 {-| An all-zero 64-bit buffer with its offset at zero. -}
 empty : Buffer
 empty =
-    { octets = Array.repeat 8 0, offset = 0 }
+    Buffer { octets = Array.repeat 8 0, offset = 0 }
 
 
 {-| Splits validated 32-bit words into little-endian octets at offset zero. -}
@@ -38,36 +38,33 @@ fromWords { high, low } =
         octets word =
             List.map (\shift -> Bitwise.and 0xFF (Bitwise.shiftRightZfBy shift word)) [ 0, 8, 16, 24 ]
     in
-    { octets = Array.fromList (octets low ++ octets high), offset = 0 }
+    Buffer { octets = Array.fromList (octets low ++ octets high), offset = 0 }
 
 
 {-| Return whether the offset has reached the 64-bit capacity. -}
 isFull : Buffer -> Bool
 isFull buffer =
-    buffer.offset == 64
+    offset buffer == 64
 
 
-{-| Return the bit range only if its width fits the buffer and both are valid. -}
+{-| Return the number of bits the cursor has passed. -}
+offset : Buffer -> Int
+offset (Buffer buffer) =
+    buffer.offset
+
+
+{-| Return a checked bit range only if its width is supported and fits the remaining space. -}
 validateBitRange : Int -> Buffer -> Result String ValidatedBitRange
 validateBitRange width buffer =
     let
         details =
-            "at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: "
+            "at offset " ++ String.fromInt (offset buffer) ++ " with width " ++ String.fromInt width ++ " and capacity 64: "
     in
-    if Array.length buffer.octets /= 8 then
-        Err (details ++ "expected 8 octets, got " ++ String.fromInt (Array.length buffer.octets))
-
-    else if Array.toList buffer.octets |> List.any (\byte -> byte < 0 || byte > 255) then
-        Err (details ++ "invalid octet (expected 0..255)")
-
-    else if buffer.offset < 0 || buffer.offset > 64 then
-        Err (details ++ "invalid offset")
-
-    -- A wider digit cannot be represented exactly by Elm's JavaScript runtime.
-    else if width < 0 || width > 53 then
+    -- Wider fields cannot guarantee exact Elm Int values on JavaScript.
+    if width < 0 || width > 53 then
         Err (details ++ "invalid width (expected 0..53)")
 
-    else if width > 64 - buffer.offset then
+    else if width > 64 - offset buffer then
         Err (details ++ "exceeds capacity")
 
     else
@@ -76,40 +73,47 @@ validateBitRange width buffer =
 
 {-| Read up to 53 bits least-significant bit first and advance the offset by width, or return an error. -}
 read : Int -> Buffer -> Result String ReadBits
-read requestedWidth uncheckedBuffer =
-    validateBitRange requestedWidth uncheckedBuffer
+read requestedWidth buffer =
+    validateBitRange requestedWidth buffer
         |> Result.mapError (\reason -> "read " ++ reason)
         |> Result.map
-            (\(ValidatedBitRange { width, buffer }) ->
+            (\(ValidatedBitRange range) ->
                 let
+                    (Buffer bufferState) =
+                        range.buffer
+
                     bit index =
                         let
-                            position = buffer.offset + index
-                            byte = Array.get (position // 8) buffer.octets |> Maybe.withDefault 0
+                            position = bufferState.offset + index
+                            byte = Array.get (position // 8) bufferState.octets |> Maybe.withDefault 0
                         in
                         modBy 2 (byte // (2 ^ modBy 8 position)) * (2 ^ index)
                 in
-                { value = List.range 0 (width - 1) |> List.map bit |> List.sum
-                , remainingBits = { buffer | offset = buffer.offset + width }
+                { value = List.range 0 (range.width - 1) |> List.map bit |> List.sum
+                , remainingBits = Buffer { bufferState | offset = bufferState.offset + range.width }
                 }
             )
 
 
 {-| Write up to 53 bits least-significant bit first and advance the offset by width, or reject invalid input. -}
 write : BitField -> Buffer -> Result String Buffer
-write field uncheckedBuffer =
-    validateBitRange field.width uncheckedBuffer
+write field buffer =
+    validateBitRange field.width buffer
         |> Result.mapError (\reason -> "write " ++ reason)
         |> andThen
-            (\(ValidatedBitRange { width, buffer }) ->
-                if field.value < 0 || field.value >= 2 ^ width then
-                    Err ("write at offset " ++ String.fromInt buffer.offset ++ " with width " ++ String.fromInt width ++ " and capacity 64: invalid value " ++ String.fromInt field.value)
+            (\(ValidatedBitRange range) ->
+                let
+                    (Buffer bufferState) =
+                        range.buffer
+                in
+                if field.value < 0 || field.value >= 2 ^ range.width then
+                    Err ("write at offset " ++ String.fromInt bufferState.offset ++ " with width " ++ String.fromInt range.width ++ " and capacity 64: invalid value " ++ String.fromInt field.value)
 
                 else
                     let
                         put index octets =
                             let
-                                position = buffer.offset + index
+                                position = bufferState.offset + index
                                 byteIndex = position // 8
                                 byte = Array.get byteIndex octets |> Maybe.withDefault 0
                                 place = 2 ^ modBy 8 position
@@ -119,15 +123,17 @@ write field uncheckedBuffer =
                             Array.set byteIndex (byte + (bit - old) * place) octets
                     in
                     Ok
-                        { octets = List.foldl put buffer.octets (List.range 0 (width - 1))
-                        , offset = buffer.offset + width
-                        }
+                        (Buffer
+                            { octets = List.foldl put bufferState.octets (List.range 0 (range.width - 1))
+                            , offset = bufferState.offset + range.width
+                            }
+                        )
             )
 
 
-{-| Assembles the octets of a valid buffer into unsigned words, ignoring the offset. -}
+{-| Assembles the buffer octets into unsigned words, ignoring the offset. -}
 toWords : Buffer -> { high : Int, low : Int }
-toWords buffer =
+toWords (Buffer buffer) =
     let
         wordAt start =
             buffer.octets

@@ -1,6 +1,5 @@
 port module CheckBits exposing (main)
 
-import Array
 import Json.Encode as Encode
 import Platform
 import Result exposing (andThen)
@@ -11,10 +10,11 @@ port results : Encode.Value -> Cmd msg
 
 
 buffer : Bits.Buffer -> Encode.Value
-buffer value =
+buffer bits =
     Encode.object
-        [ ( "octets", Encode.array Encode.int value.octets )
-        , ( "offset", Encode.int value.offset )
+        [ ( "high", Encode.int (Bits.toWords bits).high )
+        , ( "low", Encode.int (Bits.toWords bits).low )
+        , ( "offset", Encode.int (Bits.offset bits) )
         ]
 
 
@@ -49,7 +49,7 @@ writeAndRead width value initial =
     in
     Encode.object
         [ ( "write", writeResult written )
-        , ( "read", written |> andThen (\actual -> Bits.read width { actual | offset = initial.offset }) |> readResult )
+        , ( "read", written |> andThen (\actual -> Bits.read (Bits.offset initial) (Bits.fromWords (Bits.toWords actual)) |> andThen (.remainingBits >> Bits.read width)) |> readResult )
         ]
 
 
@@ -59,37 +59,28 @@ main =
         { init = \_ ->
             let
                 empty = Bits.empty
-                end = { empty | offset = 63 }
-                bad = { empty | octets = Array.set 3 256 empty.octets }
-                short = { empty | octets = Array.empty }
-                negative = { empty | offset = -1 }
-                overwritten = { empty | octets = Array.set 0 255 empty.octets }
+                nearEnd = Bits.read 53 empty |> andThen (.remainingBits >> Bits.read 10) |> Result.map .remainingBits
+                overwritten = Bits.fromWords { high = 0, low = 255 }
+                full = Bits.read 1 overwritten |> andThen (.remainingBits >> Bits.read 53) |> andThen (.remainingBits >> Bits.read 10) |> Result.map .remainingBits
             in
             ( ()
             , results <|
                 Encode.list identity
                     [ readResult (Bits.read -1 empty)
                     , writeResult (Bits.write { width = -1, value = 0 } empty)
-                    , readResult (Bits.read 2 end)
-                    , writeResult (Bits.write { width = 2, value = 3 } end)
-                    , readResult (Bits.read 1 short)
-                    , writeResult (Bits.write { width = 1, value = 0 } short)
-                    , readResult (Bits.read 1 bad)
-                    , writeResult (Bits.write { width = 1, value = 0 } bad)
-                    , readResult (Bits.read 1 negative)
+                    , readResult (nearEnd |> andThen (Bits.read 2))
+                    , writeResult (nearEnd |> andThen (Bits.write { width = 2, value = 3 }))
                     , writeResult (Bits.write { width = 2, value = -1 } empty)
                     , writeResult (Bits.write { width = 2, value = 4 } empty)
                     , writeResult (Bits.write { width = 1, value = 0 } overwritten)
-                    , writeAndRead 2 3 { empty | offset = 7 }
-                    , readResult (Bits.read 0 { empty | offset = 64 })
+                    , Bits.read 7 empty |> result (.remainingBits >> writeAndRead 2 3)
+                    , readResult (full |> andThen (Bits.read 0))
                     , readResult (Bits.read 54 empty)
-                    , writeResult (Bits.write { width = 0, value = 0 } { empty | offset = 65 })
-                    , readResult (Bits.read 1 { empty | octets = Array.set 7 -1 empty.octets })
                     , writeAndRead 53 9007199254740991 empty
                     , writeAndRead 53 4503599627370496 empty
                     , writeAndRead 53 7357130391268301 empty
-                    , writeResult (Bits.write { width = 0, value = 0 } { overwritten | offset = 64 })
-                    , writeResult (Bits.write { width = 0, value = 1 } { overwritten | offset = 64 })
+                    , writeResult (full |> andThen (Bits.write { width = 0, value = 0 }))
+                    , writeResult (full |> andThen (Bits.write { width = 0, value = 1 }))
                     ]
             )
         , update = \msg model -> never msg
