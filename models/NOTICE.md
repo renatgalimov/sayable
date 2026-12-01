@@ -1,6 +1,6 @@
 # Model sources and licenses
 
-The phrase-v8 model, corpus and blocklist are distributed under [CC BY-SA 4.0](licenses/cc-by-sa-40.txt) for copyright and database rights in the combined and modified data. The original inputs retain their respective licenses. The compiler and other project code remain under the [MIT license](../LICENSE). These credits do not imply endorsement by the sources.
+The phrase-v8 and phrase-v9 models, corpus and blocklist are distributed under [CC BY-SA 4.0](licenses/cc-by-sa-40.txt) for copyright and database rights in the combined and modified data. The original inputs retain their respective licenses. The compiler and other project code remain under the [MIT license](../LICENSE). These credits do not imply endorsement by the sources.
 
 I built the corpus by extracting word forms and frequencies, transliterating, normalizing, filtering, ranking and combining the inputs. I folded and combined the blocklists, then compiled the model from the resulting corpus and blocklist. [inputs.csv](sources/inputs.csv) identifies every raw input, its source, local snapshot hash and declared license. The [contribution index](sources/contributions.csv.xz) maps selected words to matching inputs. Matches can overlap, and inputs without selected matches can still affect ranking and filtering. Hashes identify the retained compressed snapshots: a source URL can point to an uncompressed or newer file. In particular, the exact historical Wiktionary dump date is not known.
 

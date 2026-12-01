@@ -1,0 +1,4268 @@
+{
+  "model_version": "phrase-v9",
+  "vectors": [
+    {
+      "value_hex": "0000000000000000",
+      "phrase": "maan maan maan matarege"
+    },
+    {
+      "value_hex": "0000000000000001",
+      "phrase": "maan maan matara matara"
+    },
+    {
+      "value_hex": "0000000000000002",
+      "phrase": "maan maan matarege maan"
+    },
+    {
+      "value_hex": "0000000000000003",
+      "phrase": "maan matara maan matara"
+    },
+    {
+      "value_hex": "0000000000000004",
+      "phrase": "maan matara matara maan"
+    },
+    {
+      "value_hex": "0000000000000005",
+      "phrase": "maan matarege maan maan"
+    },
+    {
+      "value_hex": "0000000000000006",
+      "phrase": "maan matarege matarege"
+    },
+    {
+      "value_hex": "0000000000000007",
+      "phrase": "matara maan maan matara"
+    },
+    {
+      "value_hex": "0000000000000008",
+      "phrase": "matara maan matara maan"
+    },
+    {
+      "value_hex": "0000000000000009",
+      "phrase": "matara matara maan maan"
+    },
+    {
+      "value_hex": "000000000000000a",
+      "phrase": "matara matara matarege"
+    },
+    {
+      "value_hex": "000000000000000b",
+      "phrase": "matara matarege matara"
+    },
+    {
+      "value_hex": "000000000000000c",
+      "phrase": "matarege maan maan maan"
+    },
+    {
+      "value_hex": "000000000000000d",
+      "phrase": "matarege maan matarege"
+    },
+    {
+      "value_hex": "000000000000000e",
+      "phrase": "matarege matara matara"
+    },
+    {
+      "value_hex": "000000000000000f",
+      "phrase": "matarege matarege maan"
+    },
+    {
+      "value_hex": "0000000000000017",
+      "phrase": "karang maan maan matara"
+    },
+    {
+      "value_hex": "ffffffffffffffff",
+      "phrase": "hreatmil hrukhaara hreki"
+    },
+    {
+      "value_hex": "243f6a8885a308d3",
+      "phrase": "afes occulu zege umuhad"
+    },
+    {
+      "value_hex": "f8ac045241561df9",
+      "phrase": "xoogik sarama petu inyi"
+    },
+    {
+      "value_hex": "793fd4722cdb59e4",
+      "phrase": "ahsi grestu abaree vado"
+    },
+    {
+      "value_hex": "47beaa2afd04d6b3",
+      "phrase": "nulo juonai shege weitate"
+    },
+    {
+      "value_hex": "6e30afe94518aa30",
+      "phrase": "nyos dhra utus infokuat"
+    },
+    {
+      "value_hex": "05cdc438bc967a21",
+      "phrase": "zewo boom oyamak yiying"
+    },
+    {
+      "value_hex": "4718c5dac67194c0",
+      "phrase": "stno enni nuur moromoon"
+    },
+    {
+      "value_hex": "30001e88236cdbc8",
+      "phrase": "fluvli ania zement mate"
+    },
+    {
+      "value_hex": "c8999ef78ddf184c",
+      "phrase": "zikoskni clor aadi reol"
+    },
+    {
+      "value_hex": "aec1bac2d5fd2f32",
+      "phrase": "xuat ifes mithwiye uzda"
+    },
+    {
+      "value_hex": "d3563fb21c9e2eaf",
+      "phrase": "qogurthu tocattit omai"
+    },
+    {
+      "value_hex": "541e74f051539b0d",
+      "phrase": "idkusemos kudi victacat"
+    },
+    {
+      "value_hex": "7189f49b6a1ae526",
+      "phrase": "lous dinerusu uppondja"
+    },
+    {
+      "value_hex": "7abbf9bf15ea3cb0",
+      "phrase": "zois swai nkea zamberti"
+    },
+    {
+      "value_hex": "eb0439f2e070738f",
+      "phrase": "endirmos sorgrale eliu"
+    },
+    {
+      "value_hex": "c1394224d19d1cfd",
+      "phrase": "ecekatti rien tsiobayi"
+    },
+    {
+      "value_hex": "448e6c03d0aa8fee",
+      "phrase": "ifurganda tradus fiodas"
+    },
+    {
+      "value_hex": "0793a56661ffda60",
+      "phrase": "gwul hrah ikte joruunga"
+    },
+    {
+      "value_hex": "ed122628e755155c",
+      "phrase": "aibaziin avya krar zeal"
+    },
+    {
+      "value_hex": "17e31a990ccc46a6",
+      "phrase": "omla ndokondi afeloghu"
+    },
+    {
+      "value_hex": "921fe75673a9670c",
+      "phrase": "thramije fiko izke hege"
+    },
+    {
+      "value_hex": "77c84c88937318ca",
+      "phrase": "dheuro killin kinalunya"
+    },
+    {
+      "value_hex": "59dc839a3198e887",
+      "phrase": "urugum dhel tyon iabeni"
+    },
+    {
+      "value_hex": "0c29116fabc5b893",
+      "phrase": "obhi oyorite agai loitan"
+    },
+    {
+      "value_hex": "fabf1fe8c7a8ae2e",
+      "phrase": "oyosophe dhilah nkorts"
+    },
+    {
+      "value_hex": "51c508863dd7a3bd",
+      "phrase": "waatilyo ngau zitabaru"
+    },
+    {
+      "value_hex": "40202900bdb5192e",
+      "phrase": "ibakotada milatu ostala"
+    },
+    {
+      "value_hex": "a6233800ae9471be",
+      "phrase": "ankakako sangoo dhivot"
+    },
+    {
+      "value_hex": "59a99f37394dd8d9",
+      "phrase": "afathu mwayde itita daus"
+    },
+    {
+      "value_hex": "501dc52ea34886d6",
+      "phrase": "grau eittodim oyelerla"
+    },
+    {
+      "value_hex": "8e61a8b71b294074",
+      "phrase": "kowa ayanen chilio awta"
+    },
+    {
+      "value_hex": "1015db9b1a34354b",
+      "phrase": "akario raggakta oroiks"
+    },
+    {
+      "value_hex": "4b9c87fec4d497c0",
+      "phrase": "itran omon zhay wintalaa"
+    },
+    {
+      "value_hex": "3c91000200bc8884",
+      "phrase": "urion voital mataje ibbi"
+    },
+    {
+      "value_hex": "d97c14e85eeef964",
+      "phrase": "wova okazen vihmun tuut"
+    },
+    {
+      "value_hex": "1435e2eb102c58d4",
+      "phrase": "afya haviko mpuziu plas"
+    },
+    {
+      "value_hex": "61379c641e5d1a46",
+      "phrase": "eiye sosogogo xeebelin"
+    },
+    {
+      "value_hex": "38c445772b0cac0c",
+      "phrase": "syntimwa ukai inie moga"
+    },
+    {
+      "value_hex": "cf76f2b7893bd400",
+      "phrase": "geos izala lyta lyuummari"
+    },
+    {
+      "value_hex": "039d65996a996087",
+      "phrase": "merista akee ndga viville"
+    },
+    {
+      "value_hex": "abcdcb594c8a6906",
+      "phrase": "wins lemaadme ozrimegi"
+    },
+    {
+      "value_hex": "46a571a5e1146017",
+      "phrase": "kasane meva qudi jagoni"
+    },
+    {
+      "value_hex": "c46ee3bcb4b31ee2",
+      "phrase": "kpes imni ieregutu afto"
+    },
+    {
+      "value_hex": "92edd96489401c89",
+      "phrase": "ebbana jallun fuat huor"
+    },
+    {
+      "value_hex": "96b4d4f815cc9af8",
+      "phrase": "blaito kyta yantru ntga"
+    },
+    {
+      "value_hex": "87c17612bb1a5c73",
+      "phrase": "oggi afathe ziat juunit"
+    },
+    {
+      "value_hex": "675dcff583ef6c80",
+      "phrase": "ebne aqua ntlo ialattem"
+    },
+    {
+      "value_hex": "2669556a122a60da",
+      "phrase": "didiki nenatu igiheest"
+    },
+    {
+      "value_hex": "f5485c2327e4cf05",
+      "phrase": "hyos ieponiru thin mbim"
+    },
+    {
+      "value_hex": "132e9ca787340dc4",
+      "phrase": "uuna opitoi armelo fuit"
+    },
+    {
+      "value_hex": "5ef2a25e3be34813",
+      "phrase": "kwei icciso eded ozaara"
+    },
+    {
+      "value_hex": "57d33328c2d64fc0",
+      "phrase": "nkita nuen nyni ndagaben"
+    },
+    {
+      "value_hex": "4228c1a6420e2841",
+      "phrase": "ziba koas ikertu dusuku"
+    },
+    {
+      "value_hex": "b8bf7a9a49564b9c",
+      "phrase": "iagoaram nedo qoha siah"
+    },
+    {
+      "value_hex": "bad9bf801316f339",
+      "phrase": "acecot krista ifant ages"
+    },
+    {
+      "value_hex": "56e661a913ad12b7",
+      "phrase": "versaa izwe omle aworto"
+    },
+    {
+      "value_hex": "98d031108f5ed3e5",
+      "phrase": "yase blociang slam cage"
+    },
+    {
+      "value_hex": "87fb1111f3fcf562",
+      "phrase": "adad ifya budaimwe hrah"
+    },
+    {
+      "value_hex": "d52d690a392b6851",
+      "phrase": "qaro ukki fahach hobeba"
+    },
+    {
+      "value_hex": "5c741b5f648d7315",
+      "phrase": "giin purtalee grye ettu"
+    },
+    {
+      "value_hex": "e49aa90c73752eb2",
+      "phrase": "myki mpai ginifendi otki"
+    },
+    {
+      "value_hex": "7616fd23d3488f55",
+      "phrase": "swos einesseis ovno eppe"
+    },
+    {
+      "value_hex": "82b685289da52b56",
+      "phrase": "evna phuvalya atuneits"
+    },
+    {
+      "value_hex": "bd0207bc5a1c7ab8",
+      "phrase": "yuorii ofta oonkiki drid"
+    },
+    {
+      "value_hex": "636815355217b485",
+      "phrase": "fovo minosetta akan grya"
+    },
+    {
+      "value_hex": "dadfc7c4ad81b5a9",
+      "phrase": "holden emplina noare agle"
+    },
+    {
+      "value_hex": "0b64cc11430f086d",
+      "phrase": "plujaage pria ndisarda"
+    },
+    {
+      "value_hex": "3d13ce00dd727856",
+      "phrase": "qana iannopai byabunya"
+    },
+    {
+      "value_hex": "faf4fdec262f3623",
+      "phrase": "luza sintos aadu xildel"
+    },
+    {
+      "value_hex": "c8051537f94ad6ec",
+      "phrase": "onlaciis nkki akua maut"
+    },
+    {
+      "value_hex": "03c76dd64824efcd",
+      "phrase": "nkeerlye rundi oiposion"
+    },
+    {
+      "value_hex": "8f9a09208a16d783",
+      "phrase": "brye minado fois razmum"
+    },
+    {
+      "value_hex": "c3f26eee14314c04",
+      "phrase": "syga molese ajothe umon"
+    },
+    {
+      "value_hex": "6e3946e2774b8add",
+      "phrase": "exluttin vait nyugusion"
+    },
+    {
+      "value_hex": "e808fc929d025f8f",
+      "phrase": "eurticada aresramos kaid"
+    },
+    {
+      "value_hex": "51d987d7644e80fc",
+      "phrase": "tendaana ezes noos wade"
+    },
+    {
+      "value_hex": "11b87ca4abbd9715",
+      "phrase": "scru lyosinki iese ames"
+    },
+    {
+      "value_hex": "df812f8eb2810249",
+      "phrase": "necemos ayagen dzum hyer"
+    },
+    {
+      "value_hex": "e4891e0f7484c0ad",
+      "phrase": "sasalaan aqli irricace"
+    },
+    {
+      "value_hex": "200eef220edc681f",
+      "phrase": "kwinieci nimbudio kais"
+    },
+    {
+      "value_hex": "4167e6bd78ba5083",
+      "phrase": "meya hurito blay echeen"
+    },
+    {
+      "value_hex": "6c9752593985bfd1",
+      "phrase": "aebe epto ruskid solete"
+    },
+    {
+      "value_hex": "431b99337de5bf52",
+      "phrase": "swak iebe klimbide ngau"
+    },
+    {
+      "value_hex": "6086361adf2224ff",
+      "phrase": "ferasaja explibru muge"
+    },
+    {
+      "value_hex": "79cd48f7fe482e62",
+      "phrase": "tyba neja xogariza fiza"
+    },
+    {
+      "value_hex": "92f49e9730569ee6",
+      "phrase": "kpea verkkuda fertalya"
+    },
+    {
+      "value_hex": "b02687e7e3a088d4",
+      "phrase": "afita ofernu ihmije taro"
+    },
+    {
+      "value_hex": "5670742e9db5c924",
+      "phrase": "ibdo ourdha mindes xente"
+    },
+    {
+      "value_hex": "652b5d45fc9c2e8b",
+      "phrase": "smejwe iheniltu exciya"
+    },
+    {
+      "value_hex": "efc987cbc0078291",
+      "phrase": "arso baan tunera otugre"
+    },
+    {
+      "value_hex": "faf851eacfbbbc6b",
+      "phrase": "cleyam usonthia ojimye"
+    },
+    {
+      "value_hex": "18796bb24b64e50a",
+      "phrase": "cierah wondaga evakaabe"
+    },
+    {
+      "value_hex": "fa523d814bc2c811",
+      "phrase": "kwio ojie kurinde eidiin"
+    },
+    {
+      "value_hex": "ba3b4e39f1986c9b",
+      "phrase": "llogie pyrdadda gboded"
+    },
+    {
+      "value_hex": "1ddda741baf704c8",
+      "phrase": "streva ipes ofthika ajal"
+    },
+    {
+      "value_hex": "eadb2f1737440e16",
+      "phrase": "ojas zerdikua edecegis"
+    },
+    {
+      "value_hex": "ef79fbd5db7f019a",
+      "phrase": "pikuye oikako aetlekli"
+    },
+    {
+      "value_hex": "55a587be89f2ff52",
+      "phrase": "swah ihus uphungke uleh"
+    },
+    {
+      "value_hex": "9fc49432c5d434e1",
+      "phrase": "goas qolo zontha obutee"
+    },
+    {
+      "value_hex": "cd12524d13eb9bba",
+      "phrase": "ajomwe vaihire aresvibe"
+    },
+    {
+      "value_hex": "99065c487b4d6fbe",
+      "phrase": "zhizacea critum piiraa"
+    },
+    {
+      "value_hex": "5a4511d601269875",
+      "phrase": "crau otsiwati buye foam"
+    },
+    {
+      "value_hex": "2c1f97035ce3c1db",
+      "phrase": "poirwo iasykuha umahat"
+    },
+    {
+      "value_hex": "76596af0191bea54",
+      "phrase": "uter afxaki fleito zoina"
+    },
+    {
+      "value_hex": "0b255f485ea05cfa",
+      "phrase": "ecthia vuesiz blimlari"
+    },
+    {
+      "value_hex": "d75833d4266104c7",
+      "phrase": "streis acon swat idiriri"
+    },
+    {
+      "value_hex": "2c3be31cd2765a51",
+      "phrase": "utat wato avinbe okuzin"
+    },
+    {
+      "value_hex": "c93e8f802708eb7b",
+      "phrase": "xaafin gostapsa uppoan"
+    },
+    {
+      "value_hex": "a08aa107fff35ed1",
+      "phrase": "gbum ihko notala indido"
+    },
+    {
+      "value_hex": "8137bcc209fd1777",
+      "phrase": "okubisi feel esee olunit"
+    },
+    {
+      "value_hex": "93e60467e482e6f2",
+      "phrase": "olhe isid ustudibi itni"
+    },
+    {
+      "value_hex": "6295950fee6301c2",
+      "phrase": "abeh giin gurameci loya"
+    },
+    {
+      "value_hex": "d89b669a9c90b9f8",
+      "phrase": "usakura efde gwitia rewo"
+    },
+    {
+      "value_hex": "32432313660456ee",
+      "phrase": "onkonesi keluri sebela"
+    },
+    {
+      "value_hex": "6392225c76ef11df",
+      "phrase": "poznodir ogiligbo jike"
+    },
+    {
+      "value_hex": "4742645731a58f62",
+      "phrase": "ehne phie appecine smas"
+    },
+    {
+      "value_hex": "e23ddb1edac45e86",
+      "phrase": "smig luggadii gblulota"
+    },
+    {
+      "value_hex": "6a888b64bc01613f",
+      "phrase": "redustvo bomombire duro"
+    },
+    {
+      "value_hex": "d50c46d68e965df6",
+      "phrase": "xoto boonijwe bishtaga"
+    },
+    {
+      "value_hex": "a9028bef45d63d56",
+      "phrase": "wuni myumulut lengkaay"
+    },
+    {
+      "value_hex": "81e68ab6265a1e50",
+      "phrase": "ozara chti uzwe ocambole"
+    },
+    {
+      "value_hex": "b70a6fb9cd32bdfc",
+      "phrase": "xodoider tyai dzine ojle"
+    },
+    {
+      "value_hex": "a8c75716c0a3de3c",
+      "phrase": "pykataan elko apin moeki"
+    },
+    {
+      "value_hex": "a0cf03c69ae4b8ac",
+      "phrase": "shissuda rias teve pidu"
+    },
+    {
+      "value_hex": "867d7c58bb5d0740",
+      "phrase": "joita kytu luah bleuvrado"
+    },
+    {
+      "value_hex": "9c72f69d06e2c70e",
+      "phrase": "thaccute ofthus zophit"
+    },
+    {
+      "value_hex": "cc716591e05c3f95",
+      "phrase": "ihre soviates woda etos"
+    },
+    {
+      "value_hex": "0d34c3d75f529be5",
+      "phrase": "dzine mberohana telo gwar"
+    },
+    {
+      "value_hex": "143893d2c34c1565",
+      "phrase": "ados gwedishi feis crum"
+    },
+    {
+      "value_hex": "8a011a2dc0c9bf6a",
+      "phrase": "ehstat kweege afrivanin"
+    },
+    {
+      "value_hex": "beca2a4329f0f4d2",
+      "phrase": "rido euya sebelich eyai"
+    },
+    {
+      "value_hex": "fc7f81bbe5a80c4d",
+      "phrase": "slavikos dzio sypasany"
+    },
+    {
+      "value_hex": "4be45f6210ef70b8",
+      "phrase": "misali crah uzatik itran"
+    },
+    {
+      "value_hex": "d9e6bdb0f18f83f2",
+      "phrase": "guon ogti iilocain dolu"
+    },
+    {
+      "value_hex": "8b9106cc890cfa88",
+      "phrase": "skubay fole gledas jiah"
+    },
+    {
+      "value_hex": "6f871fb53aa56868",
+      "phrase": "pluora wulo gbegiu hyni"
+    },
+    {
+      "value_hex": "f7c8bc9b6ad1df39",
+      "phrase": "xumeje adouki iedo ihro"
+    },
+    {
+      "value_hex": "53968e1d6b6a8460",
+      "phrase": "pude evni unua occulena"
+    },
+    {
+      "value_hex": "766e44aec13b0436",
+      "phrase": "hent izgalmaa suxeeyam"
+    },
+    {
+      "value_hex": "ad0fccc925d505fa",
+      "phrase": "hildum bonira tyejiyit"
+    },
+    {
+      "value_hex": "735bd68bf106fc5e",
+      "phrase": "khegarin odaara olvide"
+    },
+    {
+      "value_hex": "81dab4802792fa71",
+      "phrase": "egre llai malasi evlese"
+    },
+    {
+      "value_hex": "b1e34d8a8307c7cc",
+      "phrase": "ittiannya isda kehe donu"
+    },
+    {
+      "value_hex": "2320be829dea3475",
+      "phrase": "buen swillina upre rude"
+    },
+    {
+      "value_hex": "0cbd71c99cde3187",
+      "phrase": "moroge tyan jiiri friutu"
+    },
+    {
+      "value_hex": "89b274c5e638c280",
+      "phrase": "faus abna sidi gothigti"
+    },
+    {
+      "value_hex": "2c31c4edf3b4f810",
+      "phrase": "kwera ount xali eneredon"
+    },
+    {
+      "value_hex": "734cae682a4ce230",
+      "phrase": "biye kiek drii ukugabit"
+    },
+    {
+      "value_hex": "4742955f7f90110b",
+      "phrase": "mudzin hracyani saluan"
+    },
+    {
+      "value_hex": "61764d5f0ac516bb",
+      "phrase": "nuanni infeitra eyalah"
+    },
+    {
+      "value_hex": "5d2963b1a25e920d",
+      "phrase": "ninceite caam ubwiimbe"
+    },
+    {
+      "value_hex": "0df2e4aba0b91e0c",
+      "phrase": "qisilita ofda ibiki dzre"
+    },
+    {
+      "value_hex": "b2242d99e08b74aa",
+      "phrase": "jairas njeero hayabades"
+    },
+    {
+      "value_hex": "53aaa9ee7af911f5",
+      "phrase": "noun itiqerio egta undi"
+    },
+    {
+      "value_hex": "f1bf6878fa3acc5d",
+      "phrase": "khukhero irus ullongde"
+    },
+    {
+      "value_hex": "9e3f91bc1e43eb04",
+      "phrase": "idte torang olanut ogas"
+    },
+    {
+      "value_hex": "323857da306d348d",
+      "phrase": "fogasedes nyba vetemeno"
+    },
+    {
+      "value_hex": "4a8b1f8a278fab29",
+      "phrase": "ezifes domist umzi duse"
+    },
+    {
+      "value_hex": "40ce7094b7a9c862",
+      "phrase": "plyi zvel londempo pius"
+    },
+    {
+      "value_hex": "7579c6ebde5c9d1c",
+      "phrase": "ocitambe oont ansa bler"
+    },
+    {
+      "value_hex": "c42a5fa50d36a520",
+      "phrase": "loma yitu ayko bolulont"
+    },
+    {
+      "value_hex": "af08f880b323b919",
+      "phrase": "auxion ikaran oyege ojka"
+    },
+    {
+      "value_hex": "48712ffeb707c7be",
+      "phrase": "aargendi myollu slovro"
+    },
+    {
+      "value_hex": "ab91e2a7cf83223e",
+      "phrase": "bithernu itarea buriza"
+    },
+    {
+      "value_hex": "1e8e879a5f16eeee",
+      "phrase": "kpaffinu utaabe viitas"
+    },
+    {
+      "value_hex": "791e118ccc9a3532",
+      "phrase": "roas rire accemiru biru"
+    },
+    {
+      "value_hex": "10e665e0e6b8baf5",
+      "phrase": "blon appanggo edma able"
+    },
+    {
+      "value_hex": "0033a6afc229f403",
+      "phrase": "geki propite yuba erirege"
+    },
+    {
+      "value_hex": "b76d3070b61404ac",
+      "phrase": "jangkala agng njed gbim"
+    },
+    {
+      "value_hex": "f7b61a984beeb1d9",
+      "phrase": "podree hingum omle ehde"
+    },
+    {
+      "value_hex": "0a2a83519d246399",
+      "phrase": "filmes xirlus dius lena"
+    },
+    {
+      "value_hex": "f4f45947591b8767",
+      "phrase": "spitko ebno dunu smactu"
+    },
+    {
+      "value_hex": "ff35ab0bdd142ddd",
+      "phrase": "zuramelo vute wuoprand"
+    },
+    {
+      "value_hex": "c22b8c2e144f6533",
+      "phrase": "roci vachta mias orbiga"
+    },
+    {
+      "value_hex": "4d0e7af39dce1542",
+      "phrase": "akta byte xestunar tsisi"
+    },
+    {
+      "value_hex": "1415a5a39f6afcfe",
+      "phrase": "eccasega fitoti ademes"
+    },
+    {
+      "value_hex": "5cc9ab5c053bf5b5",
+      "phrase": "agya izvletik exen ikua"
+    },
+    {
+      "value_hex": "5953325ded19858f",
+      "phrase": "cekungko lyospout liga"
+    },
+    {
+      "value_hex": "36b8a2bc6140fa95",
+      "phrase": "mbali drauraino shri ipek"
+    },
+    {
+      "value_hex": "d91215355cbf241b",
+      "phrase": "ismate iarmuleh forcho"
+    },
+    {
+      "value_hex": "5160028723185c44",
+      "phrase": "slas dhaadi tsinin alun"
+    },
+    {
+      "value_hex": "653b80f37617f33b",
+      "phrase": "acixek ohjajoil kpolda"
+    },
+    {
+      "value_hex": "849de82619ef9c6b",
+      "phrase": "claweki acatomad okaayi"
+    },
+    {
+      "value_hex": "a56ea1910bb5e590",
+      "phrase": "imle outu aski zvavikah"
+    },
+    {
+      "value_hex": "09960b792688012d",
+      "phrase": "destermi ibai kultumes"
+    },
+    {
+      "value_hex": "3b7645636df591e8",
+      "phrase": "laised olho cekiha onse"
+    },
+    {
+      "value_hex": "390ad429c17aaf4c",
+      "phrase": "ovimpizi qide cisa tori"
+    },
+    {
+      "value_hex": "f90effaf89a5b3a7",
+      "phrase": "vinema riera mylo popupo"
+    },
+    {
+      "value_hex": "183bedb39588cda0",
+      "phrase": "outta slai xede weliklal"
+    },
+    {
+      "value_hex": "9632eb3810153938",
+      "phrase": "otseti osan xeniin clut"
+    },
+    {
+      "value_hex": "0a2c7fe595a7bde5",
+      "phrase": "lyat iyagnove hrio lena"
+    },
+    {
+      "value_hex": "65232642d375eae5",
+      "phrase": "kyme mprabata ikpe eiba"
+    },
+    {
+      "value_hex": "e7e18def87e4c58a",
+      "phrase": "cenike teemim cleatmam"
+    },
+    {
+      "value_hex": "0b55a732ce39a339",
+      "phrase": "acepele scylga whii omes"
+    },
+    {
+      "value_hex": "9c3578d8c520f627",
+      "phrase": "lucris arya keas omohini"
+    },
+    {
+      "value_hex": "2b4f4c495e871377",
+      "phrase": "amaken ovol dero ahiniz"
+    },
+    {
+      "value_hex": "3e0cea498e844743",
+      "phrase": "jode attest ibde pineke"
+    },
+    {
+      "value_hex": "d002a12a19541b65",
+      "phrase": "oite igressee zidu mave"
+    },
+    {
+      "value_hex": "29c0a1df63a57ecf",
+      "phrase": "ohurroke ehrojuka enka"
+    },
+    {
+      "value_hex": "5cff74cde42fd13c",
+      "phrase": "reinissa iena iyus usam"
+    },
+    {
+      "value_hex": "b197b19e7a42592e",
+      "phrase": "ibidlewa bycepe voizti"
+    },
+    {
+      "value_hex": "6d5925d72c838802",
+      "phrase": "osng isere aposenta yugi"
+    },
+    {
+      "value_hex": "d697869a4bca95fd",
+      "phrase": "hizmigoo eiga iipanyje"
+    },
+    {
+      "value_hex": "6d98bcc1d76c620d",
+      "phrase": "nibasiks pobe vonismek"
+    },
+    {
+      "value_hex": "674b1e3f76cbbc88",
+      "phrase": "ebeses oiru irrato xila"
+    },
+    {
+      "value_hex": "263762ba0c75d241",
+      "phrase": "neje viti smugum ondula"
+    },
+    {
+      "value_hex": "4c449859660867df",
+      "phrase": "welatine woatamot urid"
+    },
+    {
+      "value_hex": "daa04fa9ee018511",
+      "phrase": "dugo mava egbusi gestite"
+    },
+    {
+      "value_hex": "5f94393505fef51a",
+      "phrase": "dukkre miyare abrembwa"
+    },
+    {
+      "value_hex": "6729048fb99ad6e9",
+      "phrase": "onladu aworan deis ozlar"
+    },
+    {
+      "value_hex": "0e757a78f2fa0350",
+      "phrase": "daan weih pyan blogoile"
+    },
+    {
+      "value_hex": "06310a9ebc995e07",
+      "phrase": "qinike efya egia luvais"
+    },
+    {
+      "value_hex": "c63924a6e1745004",
+      "phrase": "maon mpamni aressa ogti"
+    },
+    {
+      "value_hex": "ea475f9a29a189f4",
+      "phrase": "usgan offean tyejti foado"
+    },
+    {
+      "value_hex": "2f5325ac4b00b039",
+      "phrase": "baskan centou wobe qobo"
+    },
+    {
+      "value_hex": "97903e7bc871258c",
+      "phrase": "centinnu efal ihan iega"
+    },
+    {
+      "value_hex": "559f505afa61b6c7",
+      "phrase": "emmege iysi haim yanvra"
+    },
+    {
+      "value_hex": "77c30b208f3b068f",
+      "phrase": "yesanzeki meziyamo euki"
+    },
+    {
+      "value_hex": "8124fa762bddef71",
+      "phrase": "aqum kpla uztelo cunfut"
+    },
+    {
+      "value_hex": "10de6adafaea9dc7",
+      "phrase": "uummed ipto oiye fluoja"
+    },
+    {
+      "value_hex": "dbb6c314b6f387be",
+      "phrase": "aahutziu botiki ugnaku"
+    },
+    {
+      "value_hex": "194a5f6c11839072",
+      "phrase": "koik njas idaativa aria"
+    },
+    {
+      "value_hex": "2df70ccfb7f2320d",
+      "phrase": "nifaltou zhus pleuteng"
+    },
+    {
+      "value_hex": "aaeb8f59e221d279",
+      "phrase": "valola perola trle hundo"
+    },
+    {
+      "value_hex": "bc316a832c2245e6",
+      "phrase": "vone peureugo evapollu"
+    },
+    {
+      "value_hex": "9c917ec49e129b94",
+      "phrase": "iaci conger ubhano ibti"
+    },
+    {
+      "value_hex": "e1ce060326b41057",
+      "phrase": "kubaan dans osos whitoi"
+    },
+    {
+      "value_hex": "6baaea91380550d9",
+      "phrase": "divero syysia igdi unam"
+    },
+    {
+      "value_hex": "18d13396b9d05be9",
+      "phrase": "dzannya xeerto xema caen"
+    },
+    {
+      "value_hex": "4d48315f855acfe9",
+      "phrase": "ifagos liliya khan mbua"
+    },
+    {
+      "value_hex": "71d837e9e7122fab",
+      "phrase": "upoles xenapece elendi"
+    },
+    {
+      "value_hex": "4b4b79da37b70d9d",
+      "phrase": "eymiises nyba flumiene"
+    },
+    {
+      "value_hex": "860cb14edfec0b59",
+      "phrase": "evenne hresha khli njut"
+    },
+    {
+      "value_hex": "9c323ad1accab097",
+      "phrase": "combes ndes ulta rumulo"
+    },
+    {
+      "value_hex": "0c182702a295418b",
+      "phrase": "motuko lettunna eledia"
+    },
+    {
+      "value_hex": "44cd282fcb59540a",
+      "phrase": "gewaya wonunu ayakadim"
+    },
+    {
+      "value_hex": "347edfe80de5de53",
+      "phrase": "ozno iesion upka aerien"
+    },
+    {
+      "value_hex": "bac77bbf5523778a",
+      "phrase": "bruhay igetde vulnuike"
+    },
+    {
+      "value_hex": "95c5184b3124ba66",
+      "phrase": "gwus ibagides dhibuzala"
+    },
+    {
+      "value_hex": "1a869b593c342584",
+      "phrase": "ceda caleng ntenos cire"
+    },
+    {
+      "value_hex": "f7ac93796886efb5",
+      "phrase": "zhit hetaakale ribe swou"
+    },
+    {
+      "value_hex": "d651420ca53aabd4",
+      "phrase": "vult izvlid ilanan mwira"
+    },
+    {
+      "value_hex": "23253778ee51107b",
+      "phrase": "konpim uunodibe ayudas"
+    },
+    {
+      "value_hex": "32817a3ecda25464",
+      "phrase": "puri occham ironal cile"
+    },
+    {
+      "value_hex": "28dc947213a1ecb4",
+      "phrase": "zoga ofthir abarum anya"
+    },
+    {
+      "value_hex": "e94e0d38de1c1282",
+      "phrase": "fata tial pyrmacce area"
+    },
+    {
+      "value_hex": "82a19cbcac9fd80d",
+      "phrase": "osronade mwara xebluava"
+    },
+    {
+      "value_hex": "082901b3c6993066",
+      "phrase": "nadi stemedah osmizleg"
+    },
+    {
+      "value_hex": "ad8e880be290f03a",
+      "phrase": "barruka khikan asitykin"
+    },
+    {
+      "value_hex": "e2d612ee0c3f7702",
+      "phrase": "thto noos svimatat holt"
+    },
+    {
+      "value_hex": "83ce3d99abee28b6",
+      "phrase": "ekto aqirerah lachulia"
+    },
+    {
+      "value_hex": "5579f1504ea77b5b",
+      "phrase": "evomes izinitika byomos"
+    },
+    {
+      "value_hex": "7028c60675280231",
+      "phrase": "bira ayba piliire dumast"
+    },
+    {
+      "value_hex": "228560c0b1779f0e",
+      "phrase": "hyigodis misias inange"
+    },
+    {
+      "value_hex": "3b469a4ad68bf130",
+      "phrase": "reze leri vema iyineddu"
+    },
+    {
+      "value_hex": "314eb8df043936bb",
+      "phrase": "nutiye menustet vihmad"
+    },
+    {
+      "value_hex": "011c45110a1b41d3",
+      "phrase": "pohi divete asut enille"
+    },
+    {
+      "value_hex": "0301ba64f20101ba",
+      "phrase": "anneki efoyse zuriloih"
+    },
+    {
+      "value_hex": "8dde4d38a6216b24",
+      "phrase": "ezri mukaan gorupi ajre"
+    },
+    {
+      "value_hex": "b146d56408e08cd8",
+      "phrase": "klatan buan imagad fadi"
+    },
+    {
+      "value_hex": "1f688cc06a356429",
+      "phrase": "atrasi duguin acos gbara"
+    },
+    {
+      "value_hex": "e6951f393b41f5ae",
+      "phrase": "homilosa otases aksius"
+    },
+    {
+      "value_hex": "983a881866bc3aa4",
+      "phrase": "igos volula nangos kolo"
+    },
+    {
+      "value_hex": "995b393870d08890",
+      "phrase": "obron yeyi ojus eroshkai"
+    },
+    {
+      "value_hex": "438aee9e752b2991",
+      "phrase": "ikisi ukne jendaga intala"
+    },
+    {
+      "value_hex": "4bed28f9a5661617",
+      "phrase": "yokuti vedi yasi ouvese"
+    },
+    {
+      "value_hex": "efe5d13dc7a1470b",
+      "phrase": "thrira iriancho edaton"
+    },
+    {
+      "value_hex": "ccb441c399cd060a",
+      "phrase": "eledum acenye nisekuwo"
+    },
+    {
+      "value_hex": "b7cc1e30c19b1c00",
+      "phrase": "syia klan iiza illeyide"
+    },
+    {
+      "value_hex": "10dc1a47bf429b60",
+      "phrase": "oihu tsme laya iliyaali"
+    },
+    {
+      "value_hex": "3d337936062e6fea",
+      "phrase": "ifoida selesa flizigot"
+    },
+    {
+      "value_hex": "1db04289c5720e45",
+      "phrase": "efon iakuilen sana oiga"
+    },
+    {
+      "value_hex": "b54e0187d0f0f76a",
+      "phrase": "spasno tsetah mahanico"
+    },
+    {
+      "value_hex": "b3602445b18cc3c3",
+      "phrase": "dosi closso peus sykyon"
+    },
+    {
+      "value_hex": "a3af457092dbd537",
+      "phrase": "rombika woni apad volatu"
+    },
+    {
+      "value_hex": "a25ffa4a9d8c802d",
+      "phrase": "parikalt mbah aegisial"
+    },
+    {
+      "value_hex": "c54c4690a30fe081",
+      "phrase": "meire crut atorul krimum"
+    },
+    {
+      "value_hex": "c9943c193324bdc3",
+      "phrase": "uuga ibaden nali farista"
+    },
+    {
+      "value_hex": "fe90052e61da9fb5",
+      "phrase": "zhia gbagollu pran phyo"
+    },
+    {
+      "value_hex": "727f36dcff1d840b",
+      "phrase": "gerces ifihtius nkalal"
+    },
+    {
+      "value_hex": "0e56f0808487b884",
+      "phrase": "uros henger niibed mwala"
+    },
+    {
+      "value_hex": "e6730b67378e712b",
+      "phrase": "dedler olacodan awtuwa"
+    },
+    {
+      "value_hex": "0061c559daa86dd6",
+      "phrase": "zulo akuemath oyrarias"
+    },
+    {
+      "value_hex": "1652ffa32c156c3a",
+      "phrase": "iijasta cerial zavrioni"
+    },
+    {
+      "value_hex": "e54186d5cdfbe89f",
+      "phrase": "obozreto apolaren skha"
+    },
+    {
+      "value_hex": "d3e3f3ac99125ecb",
+      "phrase": "ohsten gaasibio irrult"
+    },
+    {
+      "value_hex": "5d26072093646e48",
+      "phrase": "efador yiga ebbayi eiya"
+    },
+    {
+      "value_hex": "d0ca7b90151e9ae2",
+      "phrase": "kyis irme geldodia pior"
+    },
+    {
+      "value_hex": "79d062a2eda9f8ee",
+      "phrase": "etekuici sorode isumda"
+    },
+    {
+      "value_hex": "95bd7ba484397db4",
+      "phrase": "ugre abatis xisiru xaer"
+    },
+    {
+      "value_hex": "5ba4f28e4af2b709",
+      "phrase": "thakua ordida mwie joel"
+    },
+    {
+      "value_hex": "1824cccd25b538cf",
+      "phrase": "dhenampa phukuuku taes"
+    },
+    {
+      "value_hex": "36840e58e4af7fea",
+      "phrase": "ifegni llalta komunyire"
+    },
+    {
+      "value_hex": "5fbce9b182f4635a",
+      "phrase": "dariro kuunnu jooseces"
+    },
+    {
+      "value_hex": "6c45951642fc3dc4",
+      "phrase": "uume ummais lettos ured"
+    },
+    {
+      "value_hex": "8ea231764a1ddacc",
+      "phrase": "azurlari beku khis zvet"
+    },
+    {
+      "value_hex": "89991d132a58f16a",
+      "phrase": "hatano akabus etsireno"
+    },
+    {
+      "value_hex": "007faeee7fe11373",
+      "phrase": "amwe hyngus ajiki hrinin"
+    },
+    {
+      "value_hex": "e644781a5e0a4563",
+      "phrase": "addo kudzona naso urganna"
+    },
+    {
+      "value_hex": "e509fc6cdbaa064c",
+      "phrase": "ruraresa grei icho tsha"
+    },
+    {
+      "value_hex": "04aa5641e73d3578",
+      "phrase": "orieci fiza winnay ukis"
+    },
+    {
+      "value_hex": "de7ae8a17a5af1d8",
+      "phrase": "poleks phaa farmia ecne"
+    },
+    {
+      "value_hex": "adf04ee6ff8da258",
+      "phrase": "beroka nkti iabere dzwa"
+    },
+    {
+      "value_hex": "d0ed1a12a464896b",
+      "phrase": "wotsei forevile ulvoss"
+    },
+    {
+      "value_hex": "4305de78a5f54e06",
+      "phrase": "qide upitiros oongamut"
+    },
+    {
+      "value_hex": "db2ba2ebe26e8d99",
+      "phrase": "eyoost resiru ekele fudo"
+    },
+    {
+      "value_hex": "5f56d4c7c2afeb28",
+      "phrase": "ezipos inyo githus qola"
+    },
+    {
+      "value_hex": "86293e89064a0923",
+      "phrase": "ibon berades zete lothir"
+    },
+    {
+      "value_hex": "625999e831b1f665",
+      "phrase": "ndus uznizlut erti botu"
+    },
+    {
+      "value_hex": "1a5b7888aa74e77f",
+      "phrase": "okyarlut shaqubot bois"
+    },
+    {
+      "value_hex": "94feb1f2ceb813e2",
+      "phrase": "yana apha zoralmea usada"
+    },
+    {
+      "value_hex": "433262b669164245",
+      "phrase": "neon ekwezeye shaba nday"
+    },
+    {
+      "value_hex": "99a874c2fc6c95f2",
+      "phrase": "hise keas minustan daha"
+    },
+    {
+      "value_hex": "b2c3f6e721bf4ae1",
+      "phrase": "kyya xoes whiolo crimden"
+    },
+    {
+      "value_hex": "724797ca9aaf730e",
+      "phrase": "esigeyal mbakala laiswa"
+    },
+    {
+      "value_hex": "36b65fd0009ae74c",
+      "phrase": "joustela mani zani ntes"
+    },
+    {
+      "value_hex": "3ab632f9db2133cc",
+      "phrase": "domantus gbid zoos adwa"
+    },
+    {
+      "value_hex": "5c41e4cdc1160587",
+      "phrase": "celene mewa acsi ilallo"
+    },
+    {
+      "value_hex": "bea7f3bc93fa4c1d",
+      "phrase": "njuudhon llus ihiparkan"
+    },
+    {
+      "value_hex": "23ae52a2d798a2dc",
+      "phrase": "chillaid nuve jaso unni"
+    },
+    {
+      "value_hex": "e773ee6203999ccf",
+      "phrase": "awtuaron nibagole kpet"
+    },
+    {
+      "value_hex": "b403ada1893b1a3f",
+      "phrase": "nyjempane momaginda osla"
+    },
+    {
+      "value_hex": "511a8a6c767b9a74",
+      "phrase": "egde tresse yiriko bilo"
+    },
+    {
+      "value_hex": "687d32216adb6ac8",
+      "phrase": "azteva adam urgast teit"
+    },
+    {
+      "value_hex": "e801f20d8e38671e",
+      "phrase": "scylatge uzumsi konsaa"
+    },
+    {
+      "value_hex": "a63220dc395f47c4",
+      "phrase": "itda bletan amagal clir"
+    },
+    {
+      "value_hex": "18113555ac708624",
+      "phrase": "lude enermi aitaje pata"
+    },
+    {
+      "value_hex": "52ce9aa8d98bf2dc",
+      "phrase": "chemplee emng omai imza"
+    },
+    {
+      "value_hex": "f86bed45c911bfe5",
+      "phrase": "ifus urteruma evea diil"
+    },
+    {
+      "value_hex": "c0e12e63f2160092",
+      "phrase": "coen miwo iremples abda"
+    },
+    {
+      "value_hex": "42f7873f750ada80",
+      "phrase": "skti qalo aeha hylastre"
+    },
+    {
+      "value_hex": "75623cad3b3f3aa6",
+      "phrase": "igta usawapot lattidde"
+    },
+    {
+      "value_hex": "ae941353e1bf57f8",
+      "phrase": "zapese diil zvekoi phut"
+    },
+    {
+      "value_hex": "6a27dabb38f9c1a7",
+      "phrase": "camiut ogda kyaa felite"
+    },
+    {
+      "value_hex": "2796990f63c62bf7",
+      "phrase": "odolle laza heki chemba"
+    },
+    {
+      "value_hex": "693d3b5c2bd036f1",
+      "phrase": "olos smah thjoga frenes"
+    },
+    {
+      "value_hex": "47cfc82f0de630e1",
+      "phrase": "tias xugo flagbe usutik"
+    },
+    {
+      "value_hex": "4b3f22898c6e1543",
+      "phrase": "akta amabala zece umukti"
+    },
+    {
+      "value_hex": "181eb3da48bcde6d",
+      "phrase": "tyrimeje eica imincina"
+    },
+    {
+      "value_hex": "aa52f8ab06af65c6",
+      "phrase": "apor orierrek ithopuus"
+    },
+    {
+      "value_hex": "f682357a652d96d5",
+      "phrase": "grua woloiktu wutu ofus"
+    },
+    {
+      "value_hex": "c9be1c64cf1b9620",
+      "phrase": "luku afana otira iirikaci"
+    },
+    {
+      "value_hex": "45ae42fe9705697d",
+      "phrase": "edemingo xida tolithia"
+    },
+    {
+      "value_hex": "7ee292a4200da041",
+      "phrase": "tabe nake wilito khilah"
+    },
+    {
+      "value_hex": "9834bfa1c8b5e237",
+      "phrase": "bisiru leer smat querte"
+    },
+    {
+      "value_hex": "a144765cc8df4265",
+      "phrase": "kici olanlant eyti falo"
+    },
+    {
+      "value_hex": "5534600e9f407ecf",
+      "phrase": "ohokipeg xisdulal gwia"
+    },
+    {
+      "value_hex": "879d92614ff6511a",
+      "phrase": "pemees usurin lliusdia"
+    },
+    {
+      "value_hex": "0c96275ec4a42a30",
+      "phrase": "nyara lona aahi slanicas"
+    },
+    {
+      "value_hex": "d88101adb4f46002",
+      "phrase": "mate frir oigendas muja"
+    },
+    {
+      "value_hex": "fb6dc949c7aa0e61",
+      "phrase": "tyon wuni valeen ughaara"
+    },
+    {
+      "value_hex": "b66d7aef495ca866",
+      "phrase": "plar kynnjase vulcutnya"
+    },
+    {
+      "value_hex": "ae77ecf43c6baa75",
+      "phrase": "egus dankonye glyi xesi"
+    },
+    {
+      "value_hex": "fbb9f65461cd348d",
+      "phrase": "fogaruna puri zhuguate"
+    },
+    {
+      "value_hex": "25bc80d978d5057d",
+      "phrase": "oronkanga edoo gegaador"
+    },
+    {
+      "value_hex": "01fd24956c78c7a9",
+      "phrase": "fresko ngaten ibda guen"
+    },
+    {
+      "value_hex": "589a4530e7c5dee3",
+      "phrase": "kpun oyatia stni rakaki"
+    },
+    {
+      "value_hex": "2307af290909a7ad",
+      "phrase": "fricheun wits ipatamona"
+    },
+    {
+      "value_hex": "079502c8a69d813a",
+      "phrase": "reroke richte kwizepai"
+    },
+    {
+      "value_hex": "6368b58e19cb7628",
+      "phrase": "lungia xeis ngolin grya"
+    },
+    {
+      "value_hex": "cc190482da01c66c",
+      "phrase": "ndaremos grum deis ilsi"
+    },
+    {
+      "value_hex": "9a0e80e174829ee6",
+      "phrase": "kpea isviesum genisake"
+    },
+    {
+      "value_hex": "b144cfef22278990",
+      "phrase": "ikre rens flyo ikirinte"
+    },
+    {
+      "value_hex": "da1318288e8aaf97",
+      "phrase": "ihempe jode sani kinaku"
+    },
+    {
+      "value_hex": "95b6313bd5eb0986",
+      "phrase": "krut swazeeti moteekki"
+    },
+    {
+      "value_hex": "a4b9e5e28c936030",
+      "phrase": "baik cuya shki dogoidom"
+    },
+    {
+      "value_hex": "36ac20d6e3beb2b1",
+      "phrase": "veus xota agueta cedenke"
+    },
+    {
+      "value_hex": "624f7dd17af59d9d",
+      "phrase": "eyakorei sizi dzimaseis"
+    },
+    {
+      "value_hex": "4cd0050fbdb82c2e",
+      "phrase": "epremeere zhejai gemede"
+    },
+    {
+      "value_hex": "f5dd3ca64bcdf281",
+      "phrase": "faje tyita ikwela mpulut"
+    },
+    {
+      "value_hex": "a08f78cbf780e6d6",
+      "phrase": "graa syaliille flitimire"
+    },
+    {
+      "value_hex": "cbc2d0abf1719059",
+      "phrase": "kuumite ekobem atik brou"
+    },
+    {
+      "value_hex": "080f90e0387320c6",
+      "phrase": "sewa fitendja ebiroile"
+    },
+    {
+      "value_hex": "21b0dd17fb134b6b",
+      "phrase": "oicando ehmeraan iiloth"
+    },
+    {
+      "value_hex": "c900d2e123b29074",
+      "phrase": "koga eychar svende nije"
+    },
+    {
+      "value_hex": "061ff28ca8a325ca",
+      "phrase": "apfuin duruko ihirejes"
+    },
+    {
+      "value_hex": "42858e6805edf05a",
+      "phrase": "kuteva milaki ogbaabia"
+    },
+    {
+      "value_hex": "c757a0d9d5d0ae63",
+      "phrase": "tyco smugla kewa blogado"
+    },
+    {
+      "value_hex": "ab0d7288a1ad543a",
+      "phrase": "helyni heyaha iasyathe"
+    },
+    {
+      "value_hex": "2f048af62dd580d5",
+      "phrase": "digo qorsengi veut qista"
+    },
+    {
+      "value_hex": "4530bda33db3f040",
+      "phrase": "tava eyya dhay sinaniki"
+    },
+    {
+      "value_hex": "c38a136685fb8d8b",
+      "phrase": "uzbeje mindiano fastvo"
+    },
+    {
+      "value_hex": "85b8aedd627b2147",
+      "phrase": "protada reba xang scamada"
+    },
+    {
+      "value_hex": "c2b36f00c4ea0ba9",
+      "phrase": "mpamata valing fler adti"
+    },
+    {
+      "value_hex": "8b2eb795d9146bb6",
+      "phrase": "ajil shumadri agayomah"
+    },
+    {
+      "value_hex": "221d333f6e207c92",
+      "phrase": "llta mudu aemedido heti"
+    },
+    {
+      "value_hex": "ac68d18dffd98123",
+      "phrase": "deha ohakun ngia ocaram"
+    },
+    {
+      "value_hex": "b25b7f6a07135d80",
+      "phrase": "uzda obala sktu olkersei"
+    },
+    {
+      "value_hex": "6c71e62feb195bb8",
+      "phrase": "ajenino ceos ekottu etso"
+    },
+    {
+      "value_hex": "be46e8157b438cf3",
+      "phrase": "ecti tsiiks kuid afxase"
+    },
+    {
+      "value_hex": "73ff2568208e507f",
+      "phrase": "kollitan jucahaki zayo"
+    },
+    {
+      "value_hex": "23ab74765ea4d74c",
+      "phrase": "jouteung tuut oces unni"
+    },
+    {
+      "value_hex": "265cd3ca4baaea12",
+      "phrase": "tste wuka aragildu zote"
+    },
+    {
+      "value_hex": "a0054971c33c367b",
+      "phrase": "erabera plotides intemo"
+    },
+    {
+      "value_hex": "4455dccf2ecbb454",
+      "phrase": "leun furngo acendu shot"
+    },
+    {
+      "value_hex": "4db03ce89fe62edf",
+      "phrase": "gbielpem obrembre oihu"
+    },
+    {
+      "value_hex": "456df69429ae4568",
+      "phrase": "adlant rira uthwun exon"
+    },
+    {
+      "value_hex": "f70eb33c82428f32",
+      "phrase": "xuna toes ierilobi ojara"
+    },
+    {
+      "value_hex": "46e2ae538e81b052",
+      "phrase": "kuera gedo gobediki uute"
+    },
+    {
+      "value_hex": "e58cc76d44b78a20",
+      "phrase": "zeat agis evus krasiwio"
+    },
+    {
+      "value_hex": "1216b32142e5565e",
+      "phrase": "funkhuba prepele honoks"
+    },
+    {
+      "value_hex": "03689095418f78d4",
+      "phrase": "afsi oguese berden gran"
+    },
+    {
+      "value_hex": "2a48ac48e1bb2612",
+      "phrase": "yoado zuis bilienti cula"
+    },
+    {
+      "value_hex": "7689cd271b3d529b",
+      "phrase": "arboho kennabais vaihad"
+    },
+    {
+      "value_hex": "9444218d9010a4a9",
+      "phrase": "jarios osasan plio uraan"
+    },
+    {
+      "value_hex": "d7d40e078fcc54ac",
+      "phrase": "jagukant ogos ened upar"
+    },
+    {
+      "value_hex": "0ea0c52559901d4f",
+      "phrase": "zvindise aileremos zvita"
+    },
+    {
+      "value_hex": "5ad2d12d32e6e53e",
+      "phrase": "rodrepit iyoille bosado"
+    },
+    {
+      "value_hex": "ae1fc4db9c9169e6",
+      "phrase": "ahde forgucet oyoigopo"
+    },
+    {
+      "value_hex": "2f8f97d57d35d138",
+      "phrase": "reinik xios swaewa icala"
+    },
+    {
+      "value_hex": "cbbea1c49ba4c5f4",
+      "phrase": "hiro phepsi scarel okle"
+    },
+    {
+      "value_hex": "45a5827e65e13204",
+      "phrase": "niva hyvata uskoku uled"
+    },
+    {
+      "value_hex": "2601ad713545519e",
+      "phrase": "pimpozik rekoku nafahe"
+    },
+    {
+      "value_hex": "2b0b208d717a2b13",
+      "phrase": "uber vuonke bier halaka"
+    },
+    {
+      "value_hex": "91beece16c915604",
+      "phrase": "ellu fotani encees amras"
+    },
+    {
+      "value_hex": "d51c0c9cbd98c723",
+      "phrase": "jike awhiki vaas enxaso"
+    },
+    {
+      "value_hex": "b394aab170cf4260",
+      "phrase": "kici eraan khla ukupatii"
+    },
+    {
+      "value_hex": "27fabdaa139efc06",
+      "phrase": "syla ecizigre voldudas"
+    },
+    {
+      "value_hex": "7ef6d7a37271f7e5",
+      "phrase": "umno endesvus voce lyda"
+    },
+    {
+      "value_hex": "16d707e0b0e86275",
+      "phrase": "vati jogirios noari ouda"
+    },
+    {
+      "value_hex": "482b05762aa0e468",
+      "phrase": "puntes ainy humati kuse"
+    },
+    {
+      "value_hex": "6a36fbedafee2e36",
+      "phrase": "pyre aqcittik wezaakta"
+    },
+    {
+      "value_hex": "cd8b772da55f9de6",
+      "phrase": "lyer blimotte ajenempo"
+    },
+    {
+      "value_hex": "98e77c1b584bc659",
+      "phrase": "furunt epeinu hysa abna"
+    },
+    {
+      "value_hex": "e5573f224789d538",
+      "phrase": "rombol doke ebekai igle"
+    },
+    {
+      "value_hex": "db98033db7f18887",
+      "phrase": "urarea odho ecer estius"
+    },
+    {
+      "value_hex": "e78a0f60f6df5e43",
+      "phrase": "efya olkebe uzdo predel"
+    },
+    {
+      "value_hex": "011d9970150c715e",
+      "phrase": "intaizon katuba spossi"
+    },
+    {
+      "value_hex": "0ed56e00ae4d1540",
+      "phrase": "akak kiyo pahi exacavas"
+    },
+    {
+      "value_hex": "0ca40dc4c13c8e18",
+      "phrase": "ojogos cori scutkan ayre"
+    },
+    {
+      "value_hex": "03b0deb6ff057f1f",
+      "phrase": "ichthame olkeming spes"
+    },
+    {
+      "value_hex": "ac2e398b7709f708",
+      "phrase": "thymin svire luxage qant"
+    },
+    {
+      "value_hex": "a09fd445ff9fa755",
+      "phrase": "unks ecleyino duwo rehe"
+    },
+    {
+      "value_hex": "02e8bbd0d978a4a3",
+      "phrase": "jasi flaves oveta ocheka"
+    },
+    {
+      "value_hex": "eee1bccaa544fcf5",
+      "phrase": "eces zeeratta xugo uumo"
+    },
+    {
+      "value_hex": "47b2470d82cb68a9",
+      "phrase": "shizet harrere abyo ehiu"
+    },
+    {
+      "value_hex": "3d6f31feae5f4a9e",
+      "phrase": "mbacayus qostvo flonis"
+    },
+    {
+      "value_hex": "1d6620886e4bce65",
+      "phrase": "tyai berikany jules azra"
+    },
+    {
+      "value_hex": "7dd7e9f7639fafa5",
+      "phrase": "upar ecridamu egdo mpete"
+    },
+    {
+      "value_hex": "62abcac958738ec8",
+      "phrase": "oharte iiya ezitre ains"
+    },
+    {
+      "value_hex": "05c15662b387b497",
+      "phrase": "cualita whang kril jucera"
+    },
+    {
+      "value_hex": "7f3511f2b572e318",
+      "phrase": "giwaga yute itumvo tyta"
+    },
+    {
+      "value_hex": "14049f0cf3356463",
+      "phrase": "puak oplana iiki convre"
+    },
+    {
+      "value_hex": "9e1a8f8c8ed21ef4",
+      "phrase": "oore quatis pyhama iidi"
+    },
+    {
+      "value_hex": "c7e14b50507be191",
+      "phrase": "piyi trei ishanu epsahu"
+    },
+    {
+      "value_hex": "12fcc2c4b41b1957",
+      "phrase": "uksiyo dret ubaba ihoteki"
+    },
+    {
+      "value_hex": "209b649fe05c9af5",
+      "phrase": "bleg soviatte ibes rete"
+    },
+    {
+      "value_hex": "5928538316615280",
+      "phrase": "fawa esat seko santrano"
+    },
+    {
+      "value_hex": "602c929aa142804e",
+      "phrase": "tajenter igboki ezinge"
+    },
+    {
+      "value_hex": "2cffbe9b1f6057b7",
+      "phrase": "aalara zhik gwee hraeti"
+    },
+    {
+      "value_hex": "dbef872426e844f5",
+      "phrase": "fear joonomio abno weon"
+    },
+    {
+      "value_hex": "d8456ad589e75433",
+      "phrase": "helo xuguen evsi shirti"
+    },
+    {
+      "value_hex": "f9f3669b138bb418",
+      "phrase": "ispabe whem gwitia yawo"
+    },
+    {
+      "value_hex": "e290f0b5266aac5e",
+      "phrase": "kheimero lopopo hesadi"
+    },
+    {
+      "value_hex": "f437f0ac1a9fc204",
+      "phrase": "niire fetepee velide pliu"
+    },
+    {
+      "value_hex": "98d64dd19f4e427d",
+      "phrase": "vagaruda pipa kirovece"
+    },
+    {
+      "value_hex": "95fd64733a0e08ac",
+      "phrase": "shiraina izto auno odta"
+    },
+    {
+      "value_hex": "7972b1783b83a0e8",
+      "phrase": "tigula uuki vonida soto"
+    },
+    {
+      "value_hex": "41a31cabdba1c5bd",
+      "phrase": "ageredka vult ettikong"
+    },
+    {
+      "value_hex": "c474a3fcea39e457",
+      "phrase": "lepton duto hrus xiinbe"
+    },
+    {
+      "value_hex": "a64334bbc9c3d1fd",
+      "phrase": "nothaans flar oppiukho"
+    },
+    {
+      "value_hex": "24cabeaf2e690754",
+      "phrase": "unso ratimu yumnta ikya"
+    },
+    {
+      "value_hex": "6ee8c514a376aa1b",
+      "phrase": "tsmige putumuge nyekiri"
+    },
+    {
+      "value_hex": "b145959ed63af161",
+      "phrase": "hage poko aakobe ekstii"
+    },
+    {
+      "value_hex": "b4edb526017bb344",
+      "phrase": "raza vuosol cuanto izki"
+    },
+    {
+      "value_hex": "43aad82c4c8c8e9c",
+      "phrase": "xiinaste kiwo elko unha"
+    },
+    {
+      "value_hex": "8bf40800fbfaa315",
+      "phrase": "gime aedanzwe niet umur"
+    },
+    {
+      "value_hex": "540b62c883c5cadb",
+      "phrase": "exhain konpuron chumut"
+    },
+    {
+      "value_hex": "d3f0dce7f9201a1d",
+      "phrase": "tsakkazi zayo onirotso"
+    },
+    {
+      "value_hex": "6d86bbfe3ead309c",
+      "phrase": "confogne noare oolo iddu"
+    },
+    {
+      "value_hex": "ad6ddb31df9b882a",
+      "phrase": "jueria odinzi gbuomegi"
+    },
+    {
+      "value_hex": "d82821a8ecac3c59",
+      "phrase": "khocra furnais plin kuera"
+    },
+    {
+      "value_hex": "f8ded0c557ecfd08",
+      "phrase": "ofoftu odur gininy anku"
+    },
+    {
+      "value_hex": "50652c0ac894a650",
+      "phrase": "fupi jaon veva utsmalus"
+    },
+    {
+      "value_hex": "1421aee8f7c4394d",
+      "phrase": "ayinapaba irik ipitenti"
+    },
+    {
+      "value_hex": "744e885f16a4772a",
+      "phrase": "jirena chrobe asitirei"
+    },
+    {
+      "value_hex": "6c4a912d42284a21",
+      "phrase": "zeus pria evroot uksest"
+    },
+    {
+      "value_hex": "f55ce18f27e1a538",
+      "phrase": "rocate guos ngunna yuke"
+    },
+    {
+      "value_hex": "aa9f8bb7d5e690ca",
+      "phrase": "seseel yumnda khadikem"
+    },
+    {
+      "value_hex": "17aef361fe6028c5",
+      "phrase": "dhra esassoot klje swala"
+    },
+    {
+      "value_hex": "dc7d78670a78e9f6",
+      "phrase": "used dobenuka floglano"
+    },
+    {
+      "value_hex": "8291e0c5c29eee56",
+      "phrase": "ozan fernaghe hyaseebe"
+    },
+    {
+      "value_hex": "3f679a3274091f14",
+      "phrase": "icla tagaha dhimli ohku"
+    },
+    {
+      "value_hex": "883cd075f56cc77e",
+      "phrase": "okuflons hithia xuntau"
+    },
+    {
+      "value_hex": "c859f34afedb41f4",
+      "phrase": "nodu gretara phukas miwo"
+    },
+    {
+      "value_hex": "ab083140b54c385a",
+      "phrase": "qaraes ombomi modiathe"
+    },
+    {
+      "value_hex": "571d44fa8026ea32",
+      "phrase": "nyre rera qogimide pyin"
+    },
+    {
+      "value_hex": "60fb661b4e7cea7e",
+      "phrase": "egburkta ulgaha gbigun"
+    },
+    {
+      "value_hex": "b0b239a3f5071a57",
+      "phrase": "utsine skme yeana runatu"
+    },
+    {
+      "value_hex": "1bc342ba77265c86",
+      "phrase": "ebona otaossia tsakawag"
+    },
+    {
+      "value_hex": "d20a7b0fce206b01",
+      "phrase": "idai mude gutume prenos"
+    },
+    {
+      "value_hex": "4adeb16eb1d505c8",
+      "phrase": "aproto etant agafei agut"
+    },
+    {
+      "value_hex": "1f1956b9344f9ebe",
+      "phrase": "myiklich otampa furemos"
+    },
+    {
+      "value_hex": "e3e20edc9789f002",
+      "phrase": "maso slya jiguruko itto"
+    },
+    {
+      "value_hex": "8a9bd5e4355c2578",
+      "phrase": "ordiyi igra jerees ronu"
+    },
+    {
+      "value_hex": "ddcbde65a070aa34",
+      "phrase": "nyos entrou ikatte iaha"
+    },
+    {
+      "value_hex": "741fe79e1c631c6c",
+      "phrase": "clartina tial ahtu ildu"
+    },
+    {
+      "value_hex": "ca4f64699478e7a4",
+      "phrase": "frua domero canctu cuus"
+    },
+    {
+      "value_hex": "2a3c01bb0d41c3fb",
+      "phrase": "gusaha cabedogo hyaspai"
+    },
+    {
+      "value_hex": "f657c7a1cc8cc424",
+      "phrase": "atso puiswa smuoke mwou"
+    },
+    {
+      "value_hex": "6006b79b307d9b5f",
+      "phrase": "eveveyin glatunha masi"
+    },
+    {
+      "value_hex": "b651a1acbcc53697",
+      "phrase": "quedon tyita nuit nyemal"
+    },
+    {
+      "value_hex": "51c7654e60ab5767",
+      "phrase": "sprera kust roji eterla"
+    },
+    {
+      "value_hex": "26101f21188acbea",
+      "phrase": "dzugit giriri tendakea"
+    },
+    {
+      "value_hex": "29f50f039872e040",
+      "phrase": "tato fium tiel tsotimes"
+    },
+    {
+      "value_hex": "ecc40cf77fdf3d11",
+      "phrase": "ocos oonu zuolwa urmage"
+    },
+    {
+      "value_hex": "4d157753bee6da07",
+      "phrase": "drivon aqit zvil listos"
+    },
+    {
+      "value_hex": "d47e5541214eeeee",
+      "phrase": "kpafiyin dentie ihheki"
+    },
+    {
+      "value_hex": "214243eec3842a17",
+      "phrase": "tsaria abni zhet zitaje"
+    },
+    {
+      "value_hex": "c725c45904592c87",
+      "phrase": "ebenino suno halo bogasin"
+    },
+    {
+      "value_hex": "aab25cd5fbcec52b",
+      "phrase": "lompti aqalidde llised"
+    },
+    {
+      "value_hex": "c645ec3c2a954923",
+      "phrase": "ibda jagura teik ekirwo"
+    },
+    {
+      "value_hex": "b01e3e1b9b70de43",
+      "phrase": "efda svekai plah dotano"
+    },
+    {
+      "value_hex": "10f9609e5a0a778c",
+      "phrase": "bradikan chra judo noes"
+    },
+    {
+      "value_hex": "955413892d3fddfd",
+      "phrase": "xompagos ibsi comintus"
+    },
+    {
+      "value_hex": "1fad50c30de58925",
+      "phrase": "ibsi iesikala helo swot"
+    },
+    {
+      "value_hex": "4fad2f588ed38a91",
+      "phrase": "mbai qute luotea hoidme"
+    },
+    {
+      "value_hex": "311b8685995d2e89",
+      "phrase": "smejti mweege caer bide"
+    },
+    {
+      "value_hex": "5f556ecb8f4c32eb",
+      "phrase": "sormeh lammwenna aimari"
+    },
+    {
+      "value_hex": "9cc66f68018e6751",
+      "phrase": "unto ogan drived dhision"
+    },
+    {
+      "value_hex": "d8677750775cf832",
+      "phrase": "ilei kyko ishacandi seik"
+    },
+    {
+      "value_hex": "3988f39e845d196c",
+      "phrase": "wodzirwa atire xele gide"
+    },
+    {
+      "value_hex": "e3e6f315dd1e3da9",
+      "phrase": "outopa smekte awle itto"
+    },
+    {
+      "value_hex": "5687239931468427",
+      "phrase": "atenga shaba tybi tiwali"
+    },
+    {
+      "value_hex": "7cb345d78fa27257",
+      "phrase": "bering weos ungi ndikun"
+    },
+    {
+      "value_hex": "c1c121839c466643",
+      "phrase": "ruus bisius elaa juikku"
+    },
+    {
+      "value_hex": "b17ef4dae5261684",
+      "phrase": "yera otomaki kesenu tuim"
+    },
+    {
+      "value_hex": "f14955d4aa3b9d87",
+      "phrase": "uzteva duos unei ibarde"
+    },
+    {
+      "value_hex": "a60af66ef76befc3",
+      "phrase": "nker evarkan yiya ingast"
+    },
+    {
+      "value_hex": "9a60eb8826498f21",
+      "phrase": "iesa nens nituga njunna"
+    },
+    {
+      "value_hex": "9956f24a6069de91",
+      "phrase": "xiit rabe aresma expeus"
+    },
+    {
+      "value_hex": "74ea23c2be26b5eb",
+      "phrase": "volcia itkealde skreka"
+    },
+    {
+      "value_hex": "b8cdaef5f1b9d2cc",
+      "phrase": "alfagando eunt ajri pilu"
+    },
+    {
+      "value_hex": "daf78bc57ea57ce3",
+      "phrase": "xeya lohapai icha oodeso"
+    },
+    {
+      "value_hex": "a17f11e33b24f6ec",
+      "phrase": "onnermea izia buil tudi"
+    },
+    {
+      "value_hex": "7dadb52d251cb75f",
+      "phrase": "untemale phesoriu evea"
+    },
+    {
+      "value_hex": "64734616f2e29bf0",
+      "phrase": "oday scru agng yenetine"
+    },
+    {
+      "value_hex": "eba58e4efb8db031",
+      "phrase": "bail clyo waremos boonus"
+    },
+    {
+      "value_hex": "62d526a2c13e3500",
+      "phrase": "cire usan ekki eiservut"
+    },
+    {
+      "value_hex": "2995c3560536a522",
+      "phrase": "loma yika cedentii gaki"
+    },
+    {
+      "value_hex": "c97e3cdd479ad535",
+      "phrase": "roge klubazna xuge tunu"
+    },
+    {
+      "value_hex": "2e82d2cdfca09659",
+      "phrase": "funzwe ozidit bont ofri"
+    },
+    {
+      "value_hex": "d76317b7de560a2f",
+      "phrase": "zerakopo wezannis ohsi"
+    },
+    {
+      "value_hex": "201eab410793fa8d",
+      "phrase": "sksutege munu aiporoot"
+    },
+    {
+      "value_hex": "46efffe318b78151",
+      "phrase": "innde agad dhukura xomasi"
+    },
+    {
+      "value_hex": "2f19bb2ae00fa464",
+      "phrase": "puks konsura mwitra pyara"
+    },
+    {
+      "value_hex": "6df90fedec9ad446",
+      "phrase": "asdi riigigro crikoosi"
+    },
+    {
+      "value_hex": "46c462009f894506",
+      "phrase": "ciza sladizid giriareis"
+    },
+    {
+      "value_hex": "d22d283813942265",
+      "phrase": "kiti mwayemge drye leet"
+    },
+    {
+      "value_hex": "402bd69dc697590a",
+      "phrase": "wiidat afaari mymendal"
+    },
+    {
+      "value_hex": "d7ec204188c3ce88",
+      "phrase": "smisse puro mutale aeko"
+    },
+    {
+      "value_hex": "44ce6cf2efb32ec1",
+      "phrase": "ohis eyai zoruas whisen"
+    },
+    {
+      "value_hex": "61a530395a5793de",
+      "phrase": "trypagio ukumme ayakpo"
+    },
+    {
+      "value_hex": "a6cc7df234a70086",
+      "phrase": "meza rozonyis yatapons"
+    },
+    {
+      "value_hex": "6a3aa64c90e275fb",
+      "phrase": "hiduge tobarisa qonnun"
+    },
+    {
+      "value_hex": "164d695a118f41da",
+      "phrase": "posete bintea uleroghu"
+    },
+    {
+      "value_hex": "f452a6dfa2c61997",
+      "phrase": "ikkuti hair xaes uthuan"
+    },
+    {
+      "value_hex": "b8cc6aa99c65ec66",
+      "phrase": "clou galvicon darikamo"
+    },
+    {
+      "value_hex": "d7f82406f50149ab",
+      "phrase": "oprias qodariri qimelo"
+    },
+    {
+      "value_hex": "d353d7f961cc1394",
+      "phrase": "fien tytobe ifembi omai"
+    },
+    {
+      "value_hex": "3268158d92f441b0",
+      "phrase": "anai frol kebo pagkalas"
+    },
+    {
+      "value_hex": "6e2483f1c50a802f",
+      "phrase": "patumisa abacarum slli"
+    },
+    {
+      "value_hex": "38d5d6a39e09fb26",
+      "phrase": "ezus tagurtaa myratais"
+    },
+    {
+      "value_hex": "f422033ab7a5be83",
+      "phrase": "smei phirye xeta astrse"
+    },
+    {
+      "value_hex": "64a8c2098d5f2bc7",
+      "phrase": "fluiro ommo juyo dubito"
+    },
+    {
+      "value_hex": "469db2dd5f0dc777",
+      "phrase": "okufam eung xada warnes"
+    },
+    {
+      "value_hex": "5c53644ade0bf4a1",
+      "phrase": "jaak kudi versak gwerto"
+    },
+    {
+      "value_hex": "5d88d26232aebffc",
+      "phrase": "hrisasha pinu cura ubed"
+    },
+    {
+      "value_hex": "36976f5fcdec89f1",
+      "phrase": "usim ehun zaabol soitra"
+    },
+    {
+      "value_hex": "90a87f1ac44daea5",
+      "phrase": "qont kirjusion nkai inona"
+    },
+    {
+      "value_hex": "0e7607acea46a833",
+      "phrase": "ilee binanke myas ohongo"
+    },
+    {
+      "value_hex": "26986ca1f5e156cf",
+      "phrase": "emhleyado nostrles iyege"
+    },
+    {
+      "value_hex": "91e65a9fba792350",
+      "phrase": "dabe doci ummi zoboreso"
+    },
+    {
+      "value_hex": "aa5a6d17d394c503",
+      "phrase": "cike mwayum leun ulantu"
+    },
+    {
+      "value_hex": "16186a1a992ebca2",
+      "phrase": "mwara edom omohutum iigu"
+    },
+    {
+      "value_hex": "ce073fea92ac4501",
+      "phrase": "citi adru igidai timuuna"
+    },
+    {
+      "value_hex": "734a961ae10d519a",
+      "phrase": "pimpak eppuka boluokei"
+    },
+    {
+      "value_hex": "22db181d0cf92770",
+      "phrase": "okra itita jona ngatinde"
+    },
+    {
+      "value_hex": "5676245e298b8354",
+      "phrase": "daye khalde sirimo xente"
+    },
+    {
+      "value_hex": "a06bef0b5f0e0abb",
+      "phrase": "yuroki dziigoti bliaki"
+    },
+    {
+      "value_hex": "52f888cc8fed956e",
+      "phrase": "adeuguit ebides oyomos"
+    },
+    {
+      "value_hex": "2ab52188806344ea",
+      "phrase": "golftu magiem winersos"
+    },
+    {
+      "value_hex": "da1da7359ab5690b",
+      "phrase": "wizzal daroision spitko"
+    },
+    {
+      "value_hex": "a709776c4d6fc876",
+      "phrase": "crou xardotya ajandrzi"
+    },
+    {
+      "value_hex": "5c680fb88dea2533",
+      "phrase": "rois swenta kpam ofuntu"
+    },
+    {
+      "value_hex": "988ea31983bf3643",
+      "phrase": "rugo xooghi clia portni"
+    },
+    {
+      "value_hex": "e43baf5cba68e72c",
+      "phrase": "jirivati huir vuen crou"
+    },
+    {
+      "value_hex": "062e24df61400924",
+      "phrase": "ibon drauts amenan khan"
+    },
+    {
+      "value_hex": "e55e53d17d600ad0",
+      "phrase": "exes idte leus mwagitoi"
+    },
+    {
+      "value_hex": "a29ab465e71c63fc",
+      "phrase": "guddreno xuat ocima rolu"
+    },
+    {
+      "value_hex": "6d7c1b798d7094a6",
+      "phrase": "jaar sveikope dingahna"
+    },
+    {
+      "value_hex": "19b9f306202ea47b",
+      "phrase": "bunali geumigla byatti"
+    },
+    {
+      "value_hex": "200511380011bdde",
+      "phrase": "zunziamos osondo pressa"
+    },
+    {
+      "value_hex": "e1a476f69dec8105",
+      "phrase": "muus ehlemaas uges rave"
+    },
+    {
+      "value_hex": "164ed074746dc083",
+      "phrase": "meku keitas pohi izilta"
+    },
+    {
+      "value_hex": "ed668cffb8c06bc3",
+      "phrase": "fles elkeja gule klidam"
+    },
+    {
+      "value_hex": "4981008b26cc02da",
+      "phrase": "cheive ricela ostacine"
+    },
+    {
+      "value_hex": "6157471f35ef9ce2",
+      "phrase": "xesa aqaa ittimage lino"
+    },
+    {
+      "value_hex": "f7d7fb27d0c51050",
+      "phrase": "kuye lude ushi hrithoek"
+    },
+    {
+      "value_hex": "ea64a5294c10929e",
+      "phrase": "arestrite ayenen ibadro"
+    },
+    {
+      "value_hex": "8806593dc005bf9e",
+      "phrase": "ihikaran uuttem pishei"
+    },
+    {
+      "value_hex": "0264ed5c5dc003b9",
+      "phrase": "waling kpaces evon stan"
+    },
+    {
+      "value_hex": "e6135dd3f49eb612",
+      "phrase": "yoari fets ferstada epto"
+    },
+    {
+      "value_hex": "b7c7c6589fd237dc",
+      "phrase": "westerun felo pinya euse"
+    },
+    {
+      "value_hex": "3149889571640e68",
+      "phrase": "tytowo ekika bellon arya"
+    },
+    {
+      "value_hex": "98f00aa548e80e05",
+      "phrase": "qing jolizino lian latu"
+    },
+    {
+      "value_hex": "29e50b7c83d74200",
+      "phrase": "ninu myas ieda tsyamist"
+    },
+    {
+      "value_hex": "eae8c722c7d9ee74",
+      "phrase": "byit ohvodi ebbaga huas"
+    },
+    {
+      "value_hex": "9bea2257ef402e68",
+      "phrase": "tykyti friz ukseka weak"
+    },
+    {
+      "value_hex": "79de34339f7205f3",
+      "phrase": "hiin iaseve sege flatte"
+    },
+    {
+      "value_hex": "9dcb01520dd24ca1",
+      "phrase": "mwuka xian forege wosito"
+    },
+    {
+      "value_hex": "162f9bf28dbade83",
+      "phrase": "smer zutemo nkea hinaino"
+    },
+    {
+      "value_hex": "d752e4f4e93eb747",
+      "phrase": "joveye cuse trir utalay"
+    },
+    {
+      "value_hex": "8062e00c47123ce6",
+      "phrase": "xele obeatras thegarmos"
+    },
+    {
+      "value_hex": "41049017899adbb1",
+      "phrase": "ajis klin voitos contat"
+    },
+    {
+      "value_hex": "d215b4b5fdaad94f",
+      "phrase": "ayaseenu hiembuba atni"
+    },
+    {
+      "value_hex": "2aca0832cfcc7c99",
+      "phrase": "llatay umukel nier imum"
+    },
+    {
+      "value_hex": "2760b7cc33a22d54",
+      "phrase": "wula ocitan xumene ohio"
+    },
+    {
+      "value_hex": "3b5c2429df35c2f3",
+      "phrase": "tumo opciti sasi sveisa"
+    },
+    {
+      "value_hex": "bc1407ffce82eb27",
+      "phrase": "ezipen joco hram fabryo"
+    },
+    {
+      "value_hex": "f0a911afb9c30210",
+      "phrase": "tome ojke dzata succesit"
+    },
+    {
+      "value_hex": "e7d12224d784ef30",
+      "phrase": "xuri epee otit nekuumye"
+    },
+    {
+      "value_hex": "18dfd2ef5923d399",
+      "phrase": "fitane lliska bonke anar"
+    },
+    {
+      "value_hex": "84fa97d2f568ed77",
+      "phrase": "iptala yuar ovaa swedhi"
+    },
+    {
+      "value_hex": "c63c27875bd9b492",
+      "phrase": "cuke ohan podiensa ogti"
+    },
+    {
+      "value_hex": "b59e366aa854fa1a",
+      "phrase": "tsetko ciziira angglane"
+    },
+    {
+      "value_hex": "2bb740d60854742d",
+      "phrase": "attegure elwa drisaspai"
+    },
+    {
+      "value_hex": "a4a63c196fb8be79",
+      "phrase": "byrimo werato hyno ayki"
+    },
+    {
+      "value_hex": "e4090c767617f53a",
+      "phrase": "rozute ohonis plurteve"
+    },
+    {
+      "value_hex": "d2d4b1217e07314e",
+      "phrase": "proortve silmay lopois"
+    },
+    {
+      "value_hex": "93fd2b3c4451e6ed",
+      "phrase": "onitajete slel ukpateke"
+    },
+    {
+      "value_hex": "8cbad442794e89f4",
+      "phrase": "usim egypis muniin edng"
+    },
+    {
+      "value_hex": "c08df7691b29f98b",
+      "phrase": "kruots kelthiks ambayi"
+    },
+    {
+      "value_hex": "e1b166fc544f955a",
+      "phrase": "aindwa skuons glarraya"
+    },
+    {
+      "value_hex": "ca7a7a13489fc1b2",
+      "phrase": "anay fear riinerge fepi"
+    },
+    {
+      "value_hex": "20b9d1c196f141df",
+      "phrase": "pogarros piitoran sios"
+    },
+    {
+      "value_hex": "9d1f4f3847c51f5b",
+      "phrase": "swidda irbesang wepuno"
+    },
+    {
+      "value_hex": "21bc434cd48786f8",
+      "phrase": "olagen eipe iyatik amni"
+    },
+    {
+      "value_hex": "8dd978b2aa3848d4",
+      "phrase": "afle abaram alanan ajre"
+    },
+    {
+      "value_hex": "cc334718c3cf9784",
+      "phrase": "brou byeeve clario plor"
+    },
+    {
+      "value_hex": "dbefba39a6ae6d41",
+      "phrase": "zvas orea tyendi xosenu"
+    },
+    {
+      "value_hex": "59b9025fb7f82adc",
+      "phrase": "expelide ugig coka amkan"
+    },
+    {
+      "value_hex": "43d9e17824a17d85",
+      "phrase": "uzai civitabo qana aanu"
+    },
+    {
+      "value_hex": "02d6e17c3aeb5b59",
+      "phrase": "evidot iparde qawa hona"
+    },
+    {
+      "value_hex": "524c2d7d9863d3fc",
+      "phrase": "gungathi awga evlar curo"
+    },
+    {
+      "value_hex": "850442a9140dd762",
+      "phrase": "splu naar eisesiit drya"
+    },
+    {
+      "value_hex": "0ec18af14941372a",
+      "phrase": "jielar ibarta khudlina"
+    },
+    {
+      "value_hex": "9163a1b179a28210",
+      "phrase": "toga ocri khta johariri"
+    },
+    {
+      "value_hex": "cb3856b3c38045fb",
+      "phrase": "hinnen cruziare ojoinge"
+    },
+    {
+      "value_hex": "b2592836ddf31499",
+      "phrase": "custik oogoza drum bodu"
+    },
+    {
+      "value_hex": "56ccc55edaf16618",
+      "phrase": "yoteta ipno origba eyika"
+    },
+    {
+      "value_hex": "82ff87bf3d61ff20",
+      "phrase": "ieha idte nker hynguray"
+    },
+    {
+      "value_hex": "acfdf16a43621e22",
+      "phrase": "oyte ubri mboropke usho"
+    },
+    {
+      "value_hex": "893f6dc24298ee50",
+      "phrase": "ozan stra coada gbegamak"
+    },
+    {
+      "value_hex": "5453ad8dc81c500f",
+      "phrase": "manomoli uuthraan shege"
+    },
+    {
+      "value_hex": "aa78fba9675cc334",
+      "phrase": "acho kymmet qodini fewo"
+    },
+    {
+      "value_hex": "1abf84266e6a1c23",
+      "phrase": "epon dangus coas zapepi"
+    },
+    {
+      "value_hex": "cdcf280989205a01",
+      "phrase": "dret wido kiriko ahatro"
+    },
+    {
+      "value_hex": "e29a493b61aa691a",
+      "phrase": "aukuhi iijala nemissea"
+    },
+    {
+      "value_hex": "abd6ac59af11f622",
+      "phrase": "luce urss ndimiize frun"
+    },
+    {
+      "value_hex": "1a2bfa7895f1ca5b",
+      "phrase": "utzive verrasat blaelo"
+    },
+    {
+      "value_hex": "763cb14311adad5c",
+      "phrase": "wuraatko ures khli ogron"
+    },
+    {
+      "value_hex": "0090cc9a94d7a6cf",
+      "phrase": "emortuna mboynari dean"
+    },
+    {
+      "value_hex": "67075e0e489ff743",
+      "phrase": "joes feliki ilng tindur"
+    },
+    {
+      "value_hex": "62b573366a7f94d1",
+      "phrase": "riik guul eygeke omaseis"
+    },
+    {
+      "value_hex": "59374ea2ff548ac9",
+      "phrase": "azatit upratu viil kiwa"
+    },
+    {
+      "value_hex": "13c46ac5c52c3040",
+      "phrase": "taes woon sius afrengwa"
+    },
+    {
+      "value_hex": "36eb3e392642f724",
+      "phrase": "jiun totari etxean zulo"
+    },
+    {
+      "value_hex": "2042c69e70aacce3",
+      "phrase": "xeati aijala egda qabato"
+    },
+    {
+      "value_hex": "121831e74bc90086",
+      "phrase": "meza efornetta mozaaksi"
+    },
+    {
+      "value_hex": "a9c398eb2b16ac91",
+      "phrase": "llos ekni azalas credos"
+    },
+    {
+      "value_hex": "679779317c5f5827",
+      "phrase": "jumaji oyka stse sosola"
+    },
+    {
+      "value_hex": "99c3c8bd335232a7",
+      "phrase": "linnum oplo tuha credum"
+    },
+    {
+      "value_hex": "5bcc027b1bbcae73",
+      "phrase": "byta lyayre ahan krepes"
+    },
+    {
+      "value_hex": "c1f0ea4b968720e9",
+      "phrase": "tibais ulteng mbye yago"
+    },
+    {
+      "value_hex": "ced499265d96314b",
+      "phrase": "preoge ajokonte lottet"
+    },
+    {
+      "value_hex": "c771463cffc3f8cd",
+      "phrase": "dhuernul echi nyumnokan"
+    },
+    {
+      "value_hex": "8bf0af8aec7dd24b",
+      "phrase": "neenum uzidmion epsata"
+    },
+    {
+      "value_hex": "2fc8879f98e196e5",
+      "phrase": "onng thelilah laos ihii"
+    },
+    {
+      "value_hex": "eedfa9346af58eaf",
+      "phrase": "qorbagera pugutich ugsi"
+    },
+    {
+      "value_hex": "6aab900dad6f7fd8",
+      "phrase": "aeppie nulo babako aiza"
+    },
+    {
+      "value_hex": "7bc45129f4ddf9d6",
+      "phrase": "izke onjohanu falavama"
+    },
+    {
+      "value_hex": "1f51ba6912ef237c",
+      "phrase": "ambayaya obdo xian qome"
+    },
+    {
+      "value_hex": "4e1ef781b6a53374",
+      "phrase": "amama lopomos qilano iide"
+    },
+    {
+      "value_hex": "e591a1c495b1f0ec",
+      "phrase": "tikitaro jais crie ezto"
+    },
+    {
+      "value_hex": "ff3e5a4d37b3abdf",
+      "phrase": "vutulamu iyemunar bynt"
+    },
+    {
+      "value_hex": "b837209abb7e2829",
+      "phrase": "judico ugalia juis nava"
+    },
+    {
+      "value_hex": "b0f826072b220145",
+      "phrase": "pran auctinke kret noel"
+    },
+    {
+      "value_hex": "f7a4a14192cf4142",
+      "phrase": "prio ersi nascibbe ovli"
+    },
+    {
+      "value_hex": "63d5fb44e59269c0",
+      "phrase": "while llne rent odimoint"
+    },
+    {
+      "value_hex": "c2966c72ff8e29ce",
+      "phrase": "whevinat tutano immiru"
+    },
+    {
+      "value_hex": "3176e6b4aab3c215",
+      "phrase": "tozi imagiize opra sote"
+    },
+    {
+      "value_hex": "9e74f1dfd83a9d33",
+      "phrase": "iyte poblun okki xirlst"
+    },
+    {
+      "value_hex": "98765824858043fa",
+      "phrase": "gurang minoks alburuci"
+    },
+    {
+      "value_hex": "69f867051dfd455d",
+      "phrase": "ainusmie duha aciziyaga"
+    },
+    {
+      "value_hex": "a2d6c0632f4fe620",
+      "phrase": "luks egno dhes uznedido"
+    },
+    {
+      "value_hex": "452bbd6af56fb3c6",
+      "phrase": "dolu xacihede lyssivia"
+    },
+    {
+      "value_hex": "7501d1230f31acbe",
+      "phrase": "zokosiye esbiye koraan"
+    },
+    {
+      "value_hex": "613a648991034469",
+      "phrase": "pubbum urgaba ibile vaya"
+    },
+    {
+      "value_hex": "bcb10ba5780e4fc7",
+      "phrase": "nkingo syis xiga lugeso"
+    },
+    {
+      "value_hex": "4c19e3a3c7f2e0be",
+      "phrase": "mihatova dogato eropus"
+    },
+    {
+      "value_hex": "8827dbe6288c2db5",
+      "phrase": "ugia pubbatus olue taus"
+    },
+    {
+      "value_hex": "c35713dc364ebe1e",
+      "phrase": "ojacadir iistos apolei"
+    },
+    {
+      "value_hex": "ac2bdc8cbde828f7",
+      "phrase": "irlawo ooru biso oromua"
+    },
+    {
+      "value_hex": "68124d678be2aff9",
+      "phrase": "hriton hinane daya paba"
+    },
+    {
+      "value_hex": "8e38ed6e7ca706f9",
+      "phrase": "olduma ozigoo evda ogta"
+    },
+    {
+      "value_hex": "60d4f35803f65ee0",
+      "phrase": "kpang zhen elwa ahlumilu"
+    },
+    {
+      "value_hex": "12789e47fa4f06ce",
+      "phrase": "emnyjing zazaana oyemes"
+    },
+    {
+      "value_hex": "eca494c2fc3e9d86",
+      "phrase": "uzada nokerola jaatimer"
+    },
+    {
+      "value_hex": "614f730a77b125bc",
+      "phrase": "agaremar wale awne arko"
+    },
+    {
+      "value_hex": "7407205e8a323752",
+      "phrase": "unos piga fragozela osiu"
+    },
+    {
+      "value_hex": "d4597e8db47dd99b",
+      "phrase": "ikauba yewwabali fuksada"
+    },
+    {
+      "value_hex": "98b7cb657dd23e3d",
+      "phrase": "pyunjubi oraba ozminiso"
+    },
+    {
+      "value_hex": "c2c8f85af2a1daff",
+      "phrase": "bleehuba bladedwa imon"
+    },
+    {
+      "value_hex": "cb4b993198763acc",
+      "phrase": "azalaite awia ruye quum"
+    },
+    {
+      "value_hex": "6b97d8c63d390b89",
+      "phrase": "svolor xidmei ngde jilo"
+    },
+    {
+      "value_hex": "3a7950d9ee047898",
+      "phrase": "oblito thla kerdim feya"
+    },
+    {
+      "value_hex": "3ff67099c0cc6faa",
+      "phrase": "upehara kwayti enirunya"
+    },
+    {
+      "value_hex": "e940136cb708cb03",
+      "phrase": "idhi zimada ugma oshalo"
+    },
+    {
+      "value_hex": "40f5e529f89ae07a",
+      "phrase": "kosena icgemo iedirira"
+    },
+    {
+      "value_hex": "e16c3da3f1c24a92",
+      "phrase": "mbah ojno irislese chto"
+    },
+    {
+      "value_hex": "2628ddb5475ffa9d",
+      "phrase": "mbibuzga akna ontankha"
+    },
+    {
+      "value_hex": "598dfcf26652e925",
+      "phrase": "ibte arreneno xuro giru"
+    },
+    {
+      "value_hex": "480be27044ee427d",
+      "phrase": "vagaseno tani iciroita"
+    },
+    {
+      "value_hex": "4096872e9ac7cea9",
+      "phrase": "qomino ntalci abne deka"
+    },
+    {
+      "value_hex": "96f3936dc5790bc0",
+      "phrase": "flun flek xane jirintus"
+    },
+    {
+      "value_hex": "cefd5bff9846b2f6",
+      "phrase": "tusa bilmurso exelomru"
+    },
+    {
+      "value_hex": "01a4b71e231d55b7",
+      "phrase": "agaper modu ogali cultha"
+    },
+    {
+      "value_hex": "0c68544697e3f384",
+      "phrase": "enes icatit perana afla"
+    },
+    {
+      "value_hex": "a84539ce29da1025",
+      "phrase": "pana gbasaron byle medu"
+    },
+    {
+      "value_hex": "db0ad4d09646469e",
+      "phrase": "quebaghe colons veliga"
+    },
+    {
+      "value_hex": "cf678187b396269b",
+      "phrase": "quichi erthagan ahague"
+    },
+    {
+      "value_hex": "0d435d38b6c4d1f1",
+      "phrase": "nodo luiz oyonai plados"
+    },
+    {
+      "value_hex": "5c7f382ebabf2ee5",
+      "phrase": "kpis hissimvo qibe irun"
+    },
+    {
+      "value_hex": "76491fa6f73256e7",
+      "phrase": "onkoih iali xiis iberre"
+    },
+    {
+      "value_hex": "cd34f5382f70b59d",
+      "phrase": "imenepus juom fricizko"
+    },
+    {
+      "value_hex": "9fe459a9f7a157cb",
+      "phrase": "itabia oonefiam aurpale"
+    },
+    {
+      "value_hex": "93134a5ade52cf55",
+      "phrase": "swat aragonki arum lunu"
+    },
+    {
+      "value_hex": "46480b9ad79ecd67",
+      "phrase": "ntibot flid tyba widaan"
+    },
+    {
+      "value_hex": "1d1cfad6556faf0d",
+      "phrase": "hyurhama fuas werixion"
+    },
+    {
+      "value_hex": "4d59dc2a94ea949b",
+      "phrase": "cujeal arboodun erages"
+    },
+    {
+      "value_hex": "fd6797404340ce9f",
+      "phrase": "xirlisii tahankai azus"
+    },
+    {
+      "value_hex": "83c1cbda03309b5c",
+      "phrase": "evincinga kase tuto brid"
+    },
+    {
+      "value_hex": "6b400df0ebe44364",
+      "phrase": "kesa ienbou itsedes yedi"
+    },
+    {
+      "value_hex": "62680e4a2fd737ce",
+      "phrase": "itegnadu zemang droint"
+    },
+    {
+      "value_hex": "7c8ae3b13facfdb2",
+      "phrase": "ugig ntlo slatorma aunke"
+    },
+    {
+      "value_hex": "ab7bff13350e8079",
+      "phrase": "kosasi skefra nkta olor"
+    },
+    {
+      "value_hex": "75381e1f0ed86e16",
+      "phrase": "ojala emboimus terbekta"
+    },
+    {
+      "value_hex": "63961ef45a66c806",
+      "phrase": "osua acropool temazisa"
+    },
+    {
+      "value_hex": "d3eab171b33167c2",
+      "phrase": "itri krau clausaat weas"
+    },
+    {
+      "value_hex": "4bb68d17f83c8db1",
+      "phrase": "ugil lamo hinnas graviti"
+    },
+    {
+      "value_hex": "c38b564af09e73bc",
+      "phrase": "wallages brera imera scye"
+    },
+    {
+      "value_hex": "10c5d564d1fa55fa",
+      "phrase": "hirsul nyagwo qodumene"
+    },
+    {
+      "value_hex": "da57f7a872f6c276",
+      "phrase": "vaya aafiiriri zhulemar"
+    },
+    {
+      "value_hex": "031b494452def433",
+      "phrase": "hedo olumbe dudi kerang"
+    },
+    {
+      "value_hex": "0fda1915a2c9bd4f",
+      "phrase": "zvulwara hojjaknya zhen"
+    },
+    {
+      "value_hex": "98e508fb069cb034",
+      "phrase": "baat goruze yakami abna"
+    },
+    {
+      "value_hex": "e91da65245ccaf47",
+      "phrase": "ovimwe sosa ayari wakako"
+    },
+    {
+      "value_hex": "80bec88bf2286a31",
+      "phrase": "nyth prii tungeta wendai"
+    },
+    {
+      "value_hex": "0707753406a810e6",
+      "phrase": "tira akaricne mpiteint"
+    },
+    {
+      "value_hex": "3f5b8259d44e2813",
+      "phrase": "kwere vachun wona xaafiti"
+    },
+    {
+      "value_hex": "c420c63d6c8d2d18",
+      "phrase": "occute ruwa irbini ziti"
+    },
+    {
+      "value_hex": "254f545aba9512be",
+      "phrase": "verritem yureki trinde"
+    },
+    {
+      "value_hex": "387f6f0f7acf5038",
+      "phrase": "batige ntit iipaut tear"
+    },
+    {
+      "value_hex": "48c5c1ab77c678af",
+      "phrase": "shoulugan xaatsica moke"
+    },
+    {
+      "value_hex": "cff5d7962499ee6e",
+      "phrase": "tyjisime lugaza ipoped"
+    },
+    {
+      "value_hex": "35dea8d60aeba336",
+      "phrase": "acma unishoma akerlisa"
+    },
+    {
+      "value_hex": "2b5597434d68c56c",
+      "phrase": "adhilies gwar hupi omia"
+    },
+    {
+      "value_hex": "4ca0cb8606238dde",
+      "phrase": "zuemboma eleyos iletos"
+    },
+    {
+      "value_hex": "c9086c58296ac5ff",
+      "phrase": "hiliamot jumagire toid"
+    },
+    {
+      "value_hex": "48bd4403dd1bf627",
+      "phrase": "lucrel smay mabe frages"
+    },
+    {
+      "value_hex": "c245242e586a8919",
+      "phrase": "augota iingle wies foyi"
+    },
+    {
+      "value_hex": "c8c98d7afff67d7c",
+      "phrase": "iprungla zaya dati pista"
+    },
+    {
+      "value_hex": "4d9b8ca2e8a17743",
+      "phrase": "jobi citato faas ammara"
+    },
+    {
+      "value_hex": "3369de5a01836f0c",
+      "phrase": "hypprimo maer jeko gror"
+    },
+    {
+      "value_hex": "9111effac9dd139c",
+      "phrase": "finocier rundi odil suum"
+    },
+    {
+      "value_hex": "e5090a70334efc6a",
+      "phrase": "clecah ndinnu qadiamwe"
+    },
+    {
+      "value_hex": "b940b62b8d113168",
+      "phrase": "hanggu yeale shilta faim"
+    },
+    {
+      "value_hex": "31cc44fa26686a3f",
+      "phrase": "nyeneyra zerrents fide"
+    },
+    {
+      "value_hex": "4536e265e8457cd2",
+      "phrase": "klir sube edirisoo gwag"
+    },
+    {
+      "value_hex": "d14338bf0acde903",
+      "phrase": "wius ndreni tuit placre"
+    },
+    {
+      "value_hex": "6bf464d25ae570b5",
+      "phrase": "mici jizayata otira umkan"
+    },
+    {
+      "value_hex": "96d368f98a13d9f6",
+      "phrase": "usas condolera ultregah"
+    },
+    {
+      "value_hex": "92b6ea4076eb9ec3",
+      "phrase": "ohri unteis wiar grupte"
+    },
+    {
+      "value_hex": "edbfde6c3df52356",
+      "phrase": "dabe upoigogo ooqayinya"
+    },
+    {
+      "value_hex": "cc85220ced64360d",
+      "phrase": "elamulege xeta auguempo"
+    },
+    {
+      "value_hex": "9f9eb6faa0c16b0d",
+      "phrase": "idnirian igad aginiwre"
+    },
+    {
+      "value_hex": "cb7ec74b63d5c292",
+      "phrase": "arak qoga chesengi olwe"
+    },
+    {
+      "value_hex": "b5e3387f5fb5704c",
+      "phrase": "tarameere blur ojna flid"
+    },
+    {
+      "value_hex": "02630cf591eb01cc",
+      "phrase": "abanciba ebno acho stan"
+    },
+    {
+      "value_hex": "2a589d2cfb92dd8c",
+      "phrase": "uzaradri weyi joti boka"
+    },
+    {
+      "value_hex": "79e78310b6782e64",
+      "phrase": "tyba doculi slavke doer"
+    },
+    {
+      "value_hex": "79bb2c0daee05c69",
+      "phrase": "clause oksena idhi amou"
+    },
+    {
+      "value_hex": "5326c4c18b28bd70",
+      "phrase": "ipele aynu nadi uzanlada"
+    },
+    {
+      "value_hex": "fadf7b4d274fc408",
+      "phrase": "geumda vile iyajere agya"
+    },
+    {
+      "value_hex": "ec58b3706ba6308c",
+      "phrase": "meneqase daye kleni ekus"
+    },
+    {
+      "value_hex": "581b621f28d7d76f",
+      "phrase": "spafuunga iegudaya baat"
+    },
+    {
+      "value_hex": "40448c4ceee0b2ff",
+      "phrase": "tututibo xebeenen medo"
+    },
+    {
+      "value_hex": "e29fba24048d8914",
+      "phrase": "aube purtut obreja roze"
+    },
+    {
+      "value_hex": "6a30ca71fe5f190e",
+      "phrase": "witoizvo notinin iitada"
+    },
+    {
+      "value_hex": "16e78a1a17874071",
+      "phrase": "kowa iili yewona ectate"
+    },
+    {
+      "value_hex": "897abee2ca5e5f42",
+      "phrase": "ovaa tuti ekataaji tube"
+    },
+    {
+      "value_hex": "10578d2f468d3ec4",
+      "phrase": "ohte pulira borgna sata"
+    },
+    {
+      "value_hex": "7dbf5c9d98a1157c",
+      "phrase": "origuese awig jiis xato"
+    },
+    {
+      "value_hex": "71e0b3784ac04e51",
+      "phrase": "ozel elga ojepsa njalal"
+    },
+    {
+      "value_hex": "e5507af7a2990514",
+      "phrase": "duha studei vulina igle"
+    },
+    {
+      "value_hex": "7c0fe1c46bc16793",
+      "phrase": "jebi qinite scye noyabo"
+    },
+    {
+      "value_hex": "2843988825e33343",
+      "phrase": "ralo icento suri cresti"
+    },
+    {
+      "value_hex": "763fbda162f64983",
+      "phrase": "kryo aastir yeye zareka"
+    },
+    {
+      "value_hex": "5a08a5c35b1569ee",
+      "phrase": "ahredinu daminya sukuha"
+    },
+    {
+      "value_hex": "ea815ad888a513da",
+      "phrase": "tracos pennun exisivite"
+    },
+    {
+      "value_hex": "ca821c60c0950c5c",
+      "phrase": "khudaden elio scoi cimu"
+    },
+    {
+      "value_hex": "78807ffe6ae75533",
+      "phrase": "road avianu hreki makane"
+    },
+    {
+      "value_hex": "0d2404edb7b7c378",
+      "phrase": "ameako vuta watale eite"
+    },
+    {
+      "value_hex": "0a4333e20a372777",
+      "phrase": "oksica duha euka pluran"
+    },
+    {
+      "value_hex": "4f55033f4b06e93c",
+      "phrase": "otureuga utus seara qoon"
+    },
+    {
+      "value_hex": "07feae8151773d22",
+      "phrase": "phah ajira kunaasus hrana"
+    },
+    {
+      "value_hex": "ea5ca0c9f930a3a9",
+      "phrase": "vintah llange ilwe bonya"
+    },
+    {
+      "value_hex": "4802a08755c5f599",
+      "phrase": "iminiz kytyar jutu mang"
+    },
+    {
+      "value_hex": "784b70f45e452997",
+      "phrase": "ikweth iedo trlu wokure"
+    },
+    {
+      "value_hex": "1545ef84ba0558fa",
+      "phrase": "irstan joudro aqquarin"
+    },
+    {
+      "value_hex": "48c86c1ee671e8c4",
+      "phrase": "dhwe ensewa kotana pise"
+    },
+    {
+      "value_hex": "bd0d021994ee58e5",
+      "phrase": "etar okatamal mehe tsus"
+    },
+    {
+      "value_hex": "dfd55ba4f77ef110",
+      "phrase": "peal odri otso yuvakundo"
+    },
+    {
+      "value_hex": "22a18d2b2a853bf0",
+      "phrase": "odis atoo azda ginisite"
+    },
+    {
+      "value_hex": "941616dc0405d0ca",
+      "phrase": "sertes mergda mithaanu"
+    },
+    {
+      "value_hex": "2f743da49220e7ae",
+      "phrase": "fracilen cunoes ofelda"
+    },
+    {
+      "value_hex": "da3b42c4bf0604bd",
+      "phrase": "bornisaa botu tsekpece"
+    },
+    {
+      "value_hex": "067761fc4e64ffaa",
+      "phrase": "upayai whivles idlugera"
+    },
+    {
+      "value_hex": "a331fa00564fd758",
+      "phrase": "uniodi ezio ospande ndka"
+    },
+    {
+      "value_hex": "bfd70f757884b969",
+      "phrase": "wosite slizye trlu upka"
+    },
+    {
+      "value_hex": "c72829f0008cba62",
+      "phrase": "gwus puan sylvemos ozre"
+    },
+    {
+      "value_hex": "1575aeb529fbf3a6",
+      "phrase": "viem aethison ipigadan"
+    },
+    {
+      "value_hex": "c6b67bb8783ee8e5",
+      "phrase": "etie noventei kpum ntli"
+    },
+    {
+      "value_hex": "031bb237d18bf825",
+      "phrase": "juka khetcire ebta ngan"
+    },
+    {
+      "value_hex": "827eb53183e763da",
+      "phrase": "traeno konoth homikkus"
+    },
+    {
+      "value_hex": "5b86e4c753bd9a8a",
+      "phrase": "skoako egbuto jimestir"
+    },
+    {
+      "value_hex": "a768522dfc10ce06",
+      "phrase": "qira mesianya arbigitu"
+    },
+    {
+      "value_hex": "c74b65c10cb2f925",
+      "phrase": "ibos imitores edoo xius"
+    },
+    {
+      "value_hex": "e45f60bcabab9c31",
+      "phrase": "iive wure ieruze dzikna"
+    },
+    {
+      "value_hex": "88ea659ab773536a",
+      "phrase": "kezdru onnike gathigti"
+    },
+    {
+      "value_hex": "ce18d3362baa9f15",
+      "phrase": "icoo wussedah ston iive"
+    },
+    {
+      "value_hex": "c0b4aa868026389a",
+      "phrase": "obeante machin aigorabe"
+    },
+    {
+      "value_hex": "63d0a42a2c11eeee",
+      "phrase": "kpecipea zeerei atrion"
+    },
+    {
+      "value_hex": "3894e57e083511fc",
+      "phrase": "noshking tava ukla deda"
+    },
+    {
+      "value_hex": "f37595cf11ba348c",
+      "phrase": "fortariu uram oraba onsi"
+    },
+    {
+      "value_hex": "9980a86f8adc5848",
+      "phrase": "zirive adga andest esir"
+    },
+    {
+      "value_hex": "85749c9b5e55294e",
+      "phrase": "ayenimti evingo phorea"
+    },
+    {
+      "value_hex": "0ee84e1266a2f499",
+      "phrase": "curden dabaye enos zuma"
+    },
+    {
+      "value_hex": "8378ecd325af1c8d",
+      "phrase": "eboiroon gadi sphilwer"
+    },
+    {
+      "value_hex": "e4a77f568c4e32c1",
+      "phrase": "alki vati houmos gobeza"
+    },
+    {
+      "value_hex": "7c879108b7b7cb2a",
+      "phrase": "ezzing olarmos ebreliya"
+    },
+    {
+      "value_hex": "4a09802c9e92cf24",
+      "phrase": "ieng curdum minian isaa"
+    },
+    {
+      "value_hex": "eaa82c1ff2f6d4da",
+      "phrase": "rigyri ozikse hallaanda"
+    },
+    {
+      "value_hex": "342356b3b1314bc7",
+      "phrase": "fligti obdu azka purens"
+    },
+    {
+      "value_hex": "a7c62cdfca899a98",
+      "phrase": "mboyta akni ammami euya"
+    },
+    {
+      "value_hex": "51189a2865001146",
+      "phrase": "pria osawiras rissucere"
+    },
+    {
+      "value_hex": "92b7e26fd14a174d",
+      "phrase": "joojiwaan aenda icamigma"
+    },
+    {
+      "value_hex": "8ede8cd52c6f460b",
+      "phrase": "elulte ceelaidi fredad"
+    },
+    {
+      "value_hex": "9f634ceb5e434bd2",
+      "phrase": "vuki tobe exterere ohte"
+    },
+    {
+      "value_hex": "1cff0241289c883a",
+      "phrase": "ilalita dudada kwihtuma"
+    },
+    {
+      "value_hex": "f816ef8f95f8c0a4",
+      "phrase": "saya nkorii pyynki paeki"
+    },
+    {
+      "value_hex": "1be67b68281c6a4b",
+      "phrase": "eithin ciyiruni ikhaya"
+    },
+    {
+      "value_hex": "69ef1ba08137cb66",
+      "phrase": "oins yikitaga afraciye"
+    },
+    {
+      "value_hex": "e7b16c29c7fdfb64",
+      "phrase": "oihe ifimni saltat ehma"
+    },
+    {
+      "value_hex": "d9e4fa9599ed5ab3",
+      "phrase": "yute ehtava uter llaqba"
+    },
+    {
+      "value_hex": "5c852776b00a93b6",
+      "phrase": "wato kuonijege otomiiks"
+    },
+    {
+      "value_hex": "40e374e6c24b578b",
+      "phrase": "brehdi zimestur affali"
+    },
+    {
+      "value_hex": "fb03e60bd3f0605b",
+      "phrase": "kurive egbaraes teneza"
+    },
+    {
+      "value_hex": "b9643d7f87d03dda",
+      "phrase": "zuolal teemir lavasica"
+    },
+    {
+      "value_hex": "dd41d5575a254cb7",
+      "phrase": "zorlad ocka aila iloike"
+    },
+    {
+      "value_hex": "535b11ab6b151e06",
+      "phrase": "qiar shdizhie urutelea"
+    },
+    {
+      "value_hex": "b90bcbb1504240b6",
+      "phrase": "mios tohumaas ozralike"
+    },
+    {
+      "value_hex": "1841dc4241a4e1e9",
+      "phrase": "laules direis scua meka"
+    },
+    {
+      "value_hex": "9b3f81c149e98377",
+      "phrase": "amages feba than zabaca"
+    },
+    {
+      "value_hex": "c613789e0b60333d",
+      "phrase": "acablane qian flotvaan"
+    },
+    {
+      "value_hex": "aedb752e24715144",
+      "phrase": "prut enileg boraha ugos"
+    },
+    {
+      "value_hex": "d2b40debb955c278",
+      "phrase": "valgom mwau fratut adai"
+    },
+    {
+      "value_hex": "64ac0741f9a6d495",
+      "phrase": "culu iyombire poru ukna"
+    },
+    {
+      "value_hex": "9bd02ff41301c22b",
+      "phrase": "suomoi kianuike gelani"
+    },
+    {
+      "value_hex": "b1868d45d4eec82e",
+      "phrase": "juhuuhku huuhya castii"
+    },
+    {
+      "value_hex": "32d8e131e8801367",
+      "phrase": "kerege asru stma ubanke"
+    },
+    {
+      "value_hex": "aee51c079e0fd175",
+      "phrase": "sizi kolmazie thsi uuha"
+    },
+    {
+      "value_hex": "94c3c67fde9aefb6",
+      "phrase": "zhit rintipes pyylelge"
+    },
+    {
+      "value_hex": "ea7e71a66a329f1a",
+      "phrase": "icrula zvipua ensilimo"
+    },
+    {
+      "value_hex": "d67cf763db4f94a5",
+      "phrase": "jaso egligulo zuos ecar"
+    },
+    {
+      "value_hex": "b700edb76beaf77c",
+      "phrase": "okazisaa evno oiga qiat"
+    },
+    {
+      "value_hex": "eeac6122e54a1863",
+      "phrase": "ples utendu foyi cedeke"
+    },
+    {
+      "value_hex": "26777e98bec95d1f",
+      "phrase": "ocsilath ekothalo xema"
+    },
+    {
+      "value_hex": "befb8355390b9020",
+      "phrase": "pago qame akhe thymmion"
+    },
+    {
+      "value_hex": "b58fb8ba1745ab8b",
+      "phrase": "svakna sobaretu yaalum"
+    },
+    {
+      "value_hex": "100c6ce5c9d12dc7",
+      "phrase": "uuleke gowa fior motono"
+    },
+    {
+      "value_hex": "b890e61e41de0a47",
+      "phrase": "eikava time crak tornnu"
+    },
+    {
+      "value_hex": "a5fc0c9c7e771067",
+      "phrase": "namans xuus vaas eudema"
+    },
+    {
+      "value_hex": "e16e0fc8f78e401c",
+      "phrase": "kaligute aade guon chto"
+    },
+    {
+      "value_hex": "d37efcc9fe13c77c",
+      "phrase": "okufiiss hros xual oloi"
+    },
+    {
+      "value_hex": "df12c3a24102ac95",
+      "phrase": "llos kwakwale tier oyse"
+    },
+    {
+      "value_hex": "e911ca7db815eef5",
+      "phrase": "oova sasattik arus suam"
+    },
+    {
+      "value_hex": "9d56aaf295461ffb",
+      "phrase": "hripia litaasika hogaha"
+    },
+    {
+      "value_hex": "394927abee1f6d00",
+      "phrase": "ofka test blou nekemang"
+    },
+    {
+      "value_hex": "851dfafd094d52c4",
+      "phrase": "alnan gwalda odatake nyti"
+    },
+    {
+      "value_hex": "fa597e4af96e4027",
+      "phrase": "palant zoas ibbe ezilti"
+    },
+    {
+      "value_hex": "7dcda5b4ac83e2fd",
+      "phrase": "tubussau jalu phurvema"
+    },
+    {
+      "value_hex": "0fcc4af6bd8f81ba",
+      "phrase": "anndon aakane bestodin"
+    },
+    {
+      "value_hex": "147c9d131d4c7035",
+      "phrase": "bano gwegeele joci irta"
+    },
+    {
+      "value_hex": "9d4f0f07b4d5479a",
+      "phrase": "jemlum quismo cruzhize"
+    },
+    {
+      "value_hex": "d1a300a2f7d2e9ed",
+      "phrase": "ahirembi tuus oshtasus"
+    },
+    {
+      "value_hex": "37ac688d884cc048",
+      "phrase": "tahtot atso bisata swes"
+    },
+    {
+      "value_hex": "2d4278f0c37fe490",
+      "phrase": "cuko oder iipe festilin"
+    },
+    {
+      "value_hex": "d7ad42c1f3294b89",
+      "phrase": "svenza ikhana miita swari"
+    },
+    {
+      "value_hex": "4123680bbc3c8cff",
+      "phrase": "ecigiski ajuditia neno"
+    },
+    {
+      "value_hex": "a95ff526adf741b1",
+      "phrase": "anik zhut oppaut odolio"
+    },
+    {
+      "value_hex": "a100c1b427942eb1",
+      "phrase": "myos mwie ofizie kalatu"
+    },
+    {
+      "value_hex": "4f777e979b19d199",
+      "phrase": "pibaja uzvlon uper kpea"
+    },
+    {
+      "value_hex": "2aa8b22289b4ff6c",
+      "phrase": "ehmencaa asut ebum aide"
+    },
+    {
+      "value_hex": "2d230177ad030a68",
+      "phrase": "gwakin yenta huvini eiru"
+    },
+    {
+      "value_hex": "1615c047b82da1db",
+      "phrase": "pontun thymayan oraita"
+    },
+    {
+      "value_hex": "24092c90bbe97f04",
+      "phrase": "hyma ovvero neziko kwani"
+    },
+    {
+      "value_hex": "4aa86510900b6ac0",
+      "phrase": "azle kuus ateh seculaan"
+    },
+    {
+      "value_hex": "3f5d146810b5880b",
+      "phrase": "ospewo tosantie jocana"
+    },
+    {
+      "value_hex": "b18b2e8e8acc022b",
+      "phrase": "suursa inkllali allies"
+    },
+    {
+      "value_hex": "dfa8147e422f8631",
+      "phrase": "ngle sira ihmist ciidha"
+    },
+    {
+      "value_hex": "41cc9da7decdd9c4",
+      "phrase": "whay nduwhi quattu fise"
+    },
+    {
+      "value_hex": "210fea7d98a16615",
+      "phrase": "yoen cinitich mbru tola"
+    },
+    {
+      "value_hex": "f6498ab35b0f8362",
+      "phrase": "kewe cral klidirira llse"
+    },
+    {
+      "value_hex": "f76a8e3232999225",
+      "phrase": "suah stavamtu enim gbel"
+    },
+    {
+      "value_hex": "ef545a5bd36700ac",
+      "phrase": "sangisig xini qusa qoha"
+    },
+    {
+      "value_hex": "048b5beda502e2fc",
+      "phrase": "tuissias phid olut auna"
+    },
+    {
+      "value_hex": "15f55617599e0655",
+      "phrase": "fute ecintani cemu dzia"
+    },
+    {
+      "value_hex": "c498af4685ca6b92",
+      "phrase": "ialo ozhe candukun otka"
+    },
+    {
+      "value_hex": "e3351de2e7b06b24",
+      "phrase": "ezak uzunik bradum ndno"
+    },
+    {
+      "value_hex": "5aa67871a1289ae9",
+      "phrase": "kyseka colont ojto akee"
+    },
+    {
+      "value_hex": "430682a6f1e28c34",
+      "phrase": "iino icegit mbarel elaa"
+    },
+    {
+      "value_hex": "f808fed1180a4445",
+      "phrase": "asle kuolojus zhou kaso"
+    },
+    {
+      "value_hex": "5fec87f507a63550",
+      "phrase": "aiki iyura zvie wirturis"
+    },
+    {
+      "value_hex": "13bc644a89243e13",
+      "phrase": "ojai ibinia detu bradan"
+    },
+    {
+      "value_hex": "61359d459e1301da",
+      "phrase": "porsiz docuin xekersat"
+    },
+    {
+      "value_hex": "1e24d48de08138b7",
+      "phrase": "ekitan taya bigo cugula"
+    },
+    {
+      "value_hex": "8b94e42526b405f3",
+      "phrase": "hiin horrum cotta armeje"
+    },
+    {
+      "value_hex": "9e6bc86aa1c15d31",
+      "phrase": "iyai qile igenen ipoanga"
+    },
+    {
+      "value_hex": "6b71624e397dff9c",
+      "phrase": "ihirilea abala obama oneki"
+    },
+    {
+      "value_hex": "65c787b750444791",
+      "phrase": "jesi suno zungga irgela"
+    },
+    {
+      "value_hex": "33be197e65ebae3a",
+      "phrase": "pyolite zobiag seuguara"
+    },
+    {
+      "value_hex": "003228a412d5f4cf",
+      "phrase": "stodorun istoareis naan"
+    },
+    {
+      "value_hex": "b413672125e19add",
+      "phrase": "exitutat dedo gleipuge"
+    },
+    {
+      "value_hex": "6e214eda36d69ec7",
+      "phrase": "ohited oisi oiya atinye"
+    },
+    {
+      "value_hex": "7106605aa6f3a752",
+      "phrase": "unks jepa ombositta nial"
+    },
+    {
+      "value_hex": "4f84a53ac62e1be0",
+      "phrase": "dzre sion myma ayaaginde"
+    },
+    {
+      "value_hex": "1d20c9c71a5b3d98",
+      "phrase": "eyengi phie schere eide"
+    },
+    {
+      "value_hex": "d7fd9e37a6e2f147",
+      "phrase": "predan amti afana zhudee"
+    },
+    {
+      "value_hex": "ee0264f95ed6ec38",
+      "phrase": "iinico ehate yardos syke"
+    },
+    {
+      "value_hex": "6d922ed159ecd286",
+      "phrase": "faat ehkukalo sirilasi"
+    },
+    {
+      "value_hex": "7e883721def94005",
+      "phrase": "maara itunkumu uuna ocen"
+    },
+    {
+      "value_hex": "e81af7a6b6080738",
+      "phrase": "avtora idman xizmia baje"
+    },
+    {
+      "value_hex": "72b0ae2bd447ebf6",
+      "phrase": "odki bibosoma oraimondo"
+    },
+    {
+      "value_hex": "3c96944405741400",
+      "phrase": "gena mple muye phramino"
+    },
+    {
+      "value_hex": "c3a8d13934762788",
+      "phrase": "bribum nyte goveis unua"
+    },
+    {
+      "value_hex": "63461054bde50f1a",
+      "phrase": "icigla aabiki menedane"
+    },
+    {
+      "value_hex": "995291c33c5985e4",
+      "phrase": "voyo alanas thempe lidi"
+    },
+    {
+      "value_hex": "6cc7eaca6ad3fc5b",
+      "phrase": "khubie wullivno nonklu"
+    },
+    {
+      "value_hex": "ac9a0806d18e605b",
+      "phrase": "kumura nyitepsi yeffai"
+    },
+    {
+      "value_hex": "1bf36a9fd868218c",
+      "phrase": "morasani ohna igei umat"
+    },
+    {
+      "value_hex": "c6bc153c8508c895",
+      "phrase": "obda zitamame akil iper"
+    },
+    {
+      "value_hex": "db96c9838738ab0a",
+      "phrase": "iddies tizise rukadeso"
+    },
+    {
+      "value_hex": "13b4a0d182616bc4",
+      "phrase": "flid estrem raudie spus"
+    },
+    {
+      "value_hex": "a084f1a5653ca4a9",
+      "phrase": "jarive armons clik munu"
+    },
+    {
+      "value_hex": "5f0a8a14a8ae6089",
+      "phrase": "meries letter fade ojeni"
+    },
+    {
+      "value_hex": "df37ca93dbf12512",
+      "phrase": "dudi eune feverssan tyne"
+    },
+    {
+      "value_hex": "981b82586ff48142",
+      "phrase": "priz upka yorombile banu"
+    },
+    {
+      "value_hex": "a54145ee78efca28",
+      "phrase": "zengal ogas aastro skya"
+    },
+    {
+      "value_hex": "6f89af8ecfe0c018",
+      "phrase": "kankeh zaon pyynek icis"
+    },
+    {
+      "value_hex": "f76b3bd085c58de5",
+      "phrase": "lyya oyeneire oori gbel"
+    },
+    {
+      "value_hex": "bce2ca21020d6d18",
+      "phrase": "occhel muus urlulu whie"
+    },
+    {
+      "value_hex": "8a2b1dea7766118c",
+      "phrase": "mondidaa wami okul leat"
+    },
+    {
+      "value_hex": "040e4f6b1cf8499f",
+      "phrase": "ikidhost ubwotimu kwana"
+    },
+    {
+      "value_hex": "02c8b659e3641b74",
+      "phrase": "xaar ezimia wonter iman"
+    },
+    {
+      "value_hex": "fc2f1ee73f555600",
+      "phrase": "ellu igsi whed pysytahi"
+    },
+    {
+      "value_hex": "39ac71fcb2184da3",
+      "phrase": "ouha sebeta zade cerces"
+    },
+    {
+      "value_hex": "2bd4f12e6644764e",
+      "phrase": "ruruicre tycinu rotinin"
+    },
+    {
+      "value_hex": "41cfd7e314eec59f",
+      "phrase": "imkubhar giciacun fise"
+    },
+    {
+      "value_hex": "0135262762f0bb65",
+      "phrase": "oila britelha krii kira"
+    },
+    {
+      "value_hex": "c5d623f89160f73f",
+      "phrase": "avilupra objadzri mpri"
+    },
+    {
+      "value_hex": "60fc3ec0dcb1e723",
+      "phrase": "jios cenkas idil euskum"
+    },
+    {
+      "value_hex": "2ecda73df39d7fe2",
+      "phrase": "ifsi xesa aqunisig eylo"
+    },
+    {
+      "value_hex": "7fd46a784533156d",
+      "phrase": "adethwan ziva dalihaso"
+    },
+    {
+      "value_hex": "f381bae27a853198",
+      "phrase": "pingol zvee svecte thtu"
+    },
+    {
+      "value_hex": "e1a6d37ea40b5963",
+      "phrase": "woyo kumath xote rispje"
+    },
+    {
+      "value_hex": "13ad1b38b565a682",
+      "phrase": "yepe ezga oyaslatu unas"
+    },
+    {
+      "value_hex": "d969a615ccaf57d5",
+      "phrase": "weiz oravahere krig chno"
+    },
+    {
+      "value_hex": "579b55d93e8c5d82",
+      "phrase": "uzme pupo rurumize xuas"
+    },
+    {
+      "value_hex": "27d4fe189f93d343",
+      "phrase": "rair llange plul mberon"
+    },
+    {
+      "value_hex": "407685291e84222f",
+      "phrase": "sulamage aulicije tiga"
+    },
+    {
+      "value_hex": "0ae8eb287aad191b",
+      "phrase": "autani sworsiru nyerde"
+    },
+    {
+      "value_hex": "40e7fa4663839745",
+      "phrase": "joks njindupe xint abwo"
+    },
+    {
+      "value_hex": "906a423a542927b0",
+      "phrase": "aanta prama xias fornerei"
+    },
+    {
+      "value_hex": "8c488a6d0e2e9d8f",
+      "phrase": "uzgionyo ofizissa obya"
+    },
+    {
+      "value_hex": "b320de48893ff1a1",
+      "phrase": "cael usia suprik islene"
+    },
+    {
+      "value_hex": "3878b573fa2b5acd",
+      "phrase": "azynittu gues houvoilt"
+    },
+    {
+      "value_hex": "c4e202819a153a7e",
+      "phrase": "egysnega pilina urrimo"
+    },
+    {
+      "value_hex": "6faecd9c26813749",
+      "phrase": "joongo rakaje keho swaa"
+    },
+    {
+      "value_hex": "2db5fe47ddc89151",
+      "phrase": "inye efka normso numusi"
+    },
+    {
+      "value_hex": "39088bf0d8c50469",
+      "phrase": "publite climum tuas tori"
+    },
+    {
+      "value_hex": "de5b84a1b15cb5b0",
+      "phrase": "agala kyit plik thakueja"
+    },
+    {
+      "value_hex": "51ef82ff71dadda9",
+      "phrase": "ouvilo etrand miale trak"
+    },
+    {
+      "value_hex": "3ae2d18f4f5228e5",
+      "phrase": "etis mbirigot pudo apha"
+    },
+    {
+      "value_hex": "b4e74bd1ad2e85b8",
+      "phrase": "agendi quki ovreye whii"
+    },
+    {
+      "value_hex": "df0e920096b57aa3",
+      "phrase": "igni holdin osaa podibe"
+    },
+    {
+      "value_hex": "48b6addc98cf9772",
+      "phrase": "okle erya jirejeal hano"
+    },
+    {
+      "value_hex": "2272ae1474ce21f9",
+      "phrase": "nomiga gwentu svai gole"
+    },
+    {
+      "value_hex": "689cebef72940a42",
+      "phrase": "eira jaso vunersama rent"
+    },
+    {
+      "value_hex": "172c499094eb2bb6",
+      "phrase": "ajia unandaka nefirlas"
+    },
+    {
+      "value_hex": "66d0ce762e6169a5",
+      "phrase": "opiki estimaas fios outta"
+    },
+    {
+      "value_hex": "3db3fae9314b70e7",
+      "phrase": "tiziki shaba mpli eroste"
+    },
+    {
+      "value_hex": "407c8d47a6167002",
+      "phrase": "maos miala latigito teno"
+    },
+    {
+      "value_hex": "7e24f63a9c2e0d75",
+      "phrase": "ipan similimo uzia sllo"
+    },
+    {
+      "value_hex": "a65713c1fe1a3050",
+      "phrase": "kuti diil koke oyospako"
+    },
+    {
+      "value_hex": "7b6a48ebcf9b0f19",
+      "phrase": "icheto itakis bido grun"
+    },
+    {
+      "value_hex": "e3a7908805d21701",
+      "phrase": "thin xiga ninger fersze"
+    },
+    {
+      "value_hex": "a4fa3fb67daa5ed9",
+      "phrase": "gbakho gbigsi ifin usiu"
+    },
+    {
+      "value_hex": "134581cc1a7d77e7",
+      "phrase": "umidam iyar avos ekwala"
+    },
+    {
+      "value_hex": "8c0d9c39ea24d43f",
+      "phrase": "hembenya ahtaruno kwang"
+    },
+    {
+      "value_hex": "050c7f2a181277c7",
+      "phrase": "itamot syre mwur molepai"
+    },
+    {
+      "value_hex": "f01e9006b69eb568",
+      "phrase": "adousi ulki kalira baad"
+    },
+    {
+      "value_hex": "7745dec5cdf7a55a",
+      "phrase": "aisaso yiyisa oongutto"
+    },
+    {
+      "value_hex": "fc55467bc65d3a39",
+      "phrase": "nyaton galvlu pizi shba"
+    }
+  ],
+  "invalid": [
+    {
+      "case": "middle_choice_outside_layout_prefix",
+      "phrase": "maan maan maan makirias"
+    },
+    {
+      "case": "empty",
+      "phrase": ""
+    },
+    {
+      "case": "leading_space",
+      "phrase": " maan maan maan matarege"
+    },
+    {
+      "case": "trailing_space",
+      "phrase": "maan maan maan matarege "
+    },
+    {
+      "case": "double_space",
+      "phrase": "maan  maan maan matarege"
+    },
+    {
+      "case": "tab",
+      "phrase": "maan\tmaan maan matarege"
+    },
+    {
+      "case": "newline",
+      "phrase": "maan maan maan matarege\n"
+    },
+    {
+      "case": "uppercase",
+      "phrase": "MAAN MAAN MAAN MATAREGE"
+    },
+    {
+      "case": "mixed_case",
+      "phrase": "Maan maan maan matarege"
+    },
+    {
+      "case": "invalid_character",
+      "phrase": "maan maan maan matarege!"
+    },
+    {
+      "case": "unknown_word",
+      "phrase": "zzzz maan maan matarege"
+    },
+    {
+      "case": "non_ascii",
+      "phrase": "maan maan maan matarege\u00e9"
+    },
+    {
+      "case": "extra_token",
+      "phrase": "maan maan maan mataregean"
+    },
+    {
+      "case": "missing_token",
+      "phrase": "ma maan maan matarege"
+    },
+    {
+      "case": "truncated",
+      "phrase": "maan maan maan mataizi"
+    },
+    {
+      "case": "extra_word",
+      "phrase": "maan maan maan matarege maan"
+    },
+    {
+      "case": "missing_word",
+      "phrase": "maan maan maan"
+    },
+    {
+      "case": "joined_words",
+      "phrase": "maanmaan maan matarege"
+    },
+    {
+      "case": "invalid_layout",
+      "phrase": "maan maan maan maan"
+    },
+    {
+      "case": "overlong",
+      "phrase": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    {
+      "case": "too_many_middles",
+      "phrase": "mataizittaa maan maan"
+    },
+    {
+      "case": "too_many_tokens",
+      "phrase": "matarege matarege matarege matarege"
+    }
+  ],
+  "model_sha256": "1e4df6fb95511f1072e269354df7d44b41291a4ca975e0ae25d39d2c04f16d1a"
+}
